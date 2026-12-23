@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.superpowers/
+*.tsbuildinfo
+.env*
+!.env.example
+!.env.*.example
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

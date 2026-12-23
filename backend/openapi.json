@@ -1,0 +1,2478 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RegisterDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PublicUserDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSessionDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthSessionDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Auth"]
+      }
+    },
+    "/api/me/overview": {
+      "get": {
+        "operationId": "UsersController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OverviewDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Users"]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "UsersController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Users"]
+      }
+    },
+    "/api/me/profile": {
+      "patch": {
+        "operationId": "UsersController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ProfileDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Users"]
+      }
+    },
+    "/api/me/password": {
+      "post": {
+        "operationId": "UsersController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PasswordDto" } }
+          }
+        },
+        "responses": {
+          "204": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Users"]
+      }
+    },
+    "/api/me/uploads/images": {
+      "post": {
+        "operationId": "UploadsController_uploadUserImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": { "file": { "type": "string", "format": "binary" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserImageUploadResponseDto" }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Uploads"]
+      }
+    },
+    "/api/admin/uploads/images": {
+      "post": {
+        "operationId": "UploadsController_uploadImage",
+        "parameters": [],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Uploads"]
+      }
+    },
+    "/api/admin/uploads/media": {
+      "post": {
+        "operationId": "UploadsController_uploadMedia",
+        "parameters": [],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Uploads"]
+      }
+    },
+    "/api/admin/uploads/{id}": {
+      "get": {
+        "operationId": "UploadsController_getUpload",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Uploads"]
+      }
+    },
+    "/api/files/{id}": {
+      "get": {
+        "operationId": "UploadsController_readPublic",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Uploads"]
+      }
+    },
+    "/api/courses": {
+      "get": {
+        "operationId": "CoursesController_list",
+        "parameters": [
+          { "name": "keyword", "required": false, "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "integer" }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 20, "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CoursePageDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Courses"]
+      }
+    },
+    "/api/courses/{id}": {
+      "get": {
+        "operationId": "CoursesController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CourseDetailDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Courses"]
+      }
+    },
+    "/api/admin/courses": {
+      "get": {
+        "operationId": "AdminCoursesController_list",
+        "parameters": [
+          { "name": "keyword", "required": false, "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "default": 1, "type": "integer" }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": { "minimum": 1, "maximum": 100, "default": 20, "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminCoursePageDto" }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      },
+      "post": {
+        "operationId": "AdminCoursesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CourseCreateDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}": {
+      "get": {
+        "operationId": "AdminCoursesController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AdminCourseDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      },
+      "patch": {
+        "operationId": "AdminCoursesController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Current course version",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CourseUpdateDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AdminCourseDto" } }
+            }
+          },
+          "428": {
+            "description": "If-Match header required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/type": {
+      "post": {
+        "operationId": "AdminCoursesController_changeType",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CourseTypeDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/publish": {
+      "post": {
+        "operationId": "AdminCoursesController_publish",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/offline": {
+      "post": {
+        "operationId": "AdminCoursesController_offline",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/chapters": {
+      "post": {
+        "operationId": "AdminCoursesController_addChapter",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChapterCreateDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/chapters/{chapterId}": {
+      "patch": {
+        "operationId": "AdminCoursesController_updateChapter",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChapterUpdateDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      },
+      "delete": {
+        "operationId": "AdminCoursesController_deleteChapter",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/admin/courses/{id}/chapters/{chapterId}/moves": {
+      "post": {
+        "operationId": "AdminCoursesController_moveChapter",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChapterMoveDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["AdminCourses"]
+      }
+    },
+    "/api/courses/{courseId}/chapters/{chapterId}": {
+      "get": {
+        "operationId": "LearningController_chapterContent",
+        "parameters": [
+          { "name": "courseId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Learning"]
+      }
+    },
+    "/api/courses/{courseId}/chapters/{chapterId}/media": {
+      "get": {
+        "operationId": "LearningController_chapterMedia",
+        "parameters": [
+          { "name": "courseId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Learning"]
+      }
+    },
+    "/api/me/learning/{courseId}/chapters/{chapterId}/visit": {
+      "post": {
+        "operationId": "LearningController_visit",
+        "parameters": [
+          { "name": "courseId", "required": true, "in": "path", "schema": { "type": "string" } },
+          { "name": "chapterId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Learning"]
+      }
+    },
+    "/api/me/learning": {
+      "get": {
+        "operationId": "LearningController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Learning"]
+      }
+    },
+    "/api/me/favorites": {
+      "get": {
+        "operationId": "FavoritesController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Favorites"]
+      }
+    },
+    "/api/me/favorites/{courseId}": {
+      "put": {
+        "operationId": "FavoritesController_add",
+        "parameters": [
+          { "name": "courseId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Favorites"]
+      },
+      "delete": {
+        "operationId": "FavoritesController_remove",
+        "parameters": [
+          { "name": "courseId", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Favorites"]
+      }
+    },
+    "/api/courses/{id}/claimable-coupons": {
+      "get": {
+        "operationId": "CouponsController_claimable",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Coupons"]
+      }
+    },
+    "/api/me/coupons": {
+      "post": {
+        "operationId": "CouponsController_claim",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ClaimCouponDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Coupons"]
+      },
+      "get": {
+        "operationId": "CouponsController_listMine",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Coupons"]
+      }
+    },
+    "/api/orders/usable-coupons": {
+      "get": {
+        "operationId": "CouponsController_usable",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Coupons"]
+      }
+    },
+    "/api/admin/coupon-templates": {
+      "get": {
+        "operationId": "AdminCouponsController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      },
+      "post": {
+        "operationId": "AdminCouponsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CouponTemplateCreateDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      }
+    },
+    "/api/admin/coupon-templates/{id}": {
+      "get": {
+        "operationId": "AdminCouponsController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      },
+      "patch": {
+        "operationId": "AdminCouponsController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CouponTemplateUpdateDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      }
+    },
+    "/api/admin/coupon-templates/{id}/enable": {
+      "post": {
+        "operationId": "AdminCouponsController_enable",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      }
+    },
+    "/api/admin/coupon-templates/{id}/disable": {
+      "post": {
+        "operationId": "AdminCouponsController_disable",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminCoupons"]
+      }
+    },
+    "/api/orders/quotes": {
+      "post": {
+        "operationId": "OrdersController_quote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/QuoteDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/QuoteResponseDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Orders"]
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "operationId": "OrdersController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CreateOrderDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OrderResponseDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Orders"]
+      }
+    },
+    "/api/payments/{id}/simulate": {
+      "post": {
+        "operationId": "OrdersController_pay",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OrderResponseDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Orders"]
+      }
+    },
+    "/api/me/orders": {
+      "get": {
+        "operationId": "OrdersController_listMine",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Orders"]
+      }
+    },
+    "/api/group-buys": {
+      "get": {
+        "operationId": "PromotionsController_groupBuys",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/group-buys/{id}": {
+      "get": {
+        "operationId": "PromotionsController_groupBuy",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/seckills": {
+      "get": {
+        "operationId": "PromotionsController_seckills",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/seckills/{id}": {
+      "get": {
+        "operationId": "PromotionsController_seckillDetail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/group-buys/{id}/groups": {
+      "post": {
+        "operationId": "PromotionsController_start",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PromotionPurchaseDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/groups/{id}/join": {
+      "post": {
+        "operationId": "PromotionsController_join",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PromotionPurchaseDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/seckills/{id}/purchase": {
+      "post": {
+        "operationId": "PromotionsController_purchase",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PromotionPurchaseDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Promotions"]
+      }
+    },
+    "/api/admin/promotions": {
+      "get": {
+        "operationId": "AdminPromotionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      },
+      "post": {
+        "operationId": "AdminPromotionsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PromotionInputDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      }
+    },
+    "/api/admin/promotions/{id}": {
+      "patch": {
+        "operationId": "AdminPromotionsController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PromotionUpdateDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      }
+    },
+    "/api/admin/promotions/{id}/downlist": {
+      "post": {
+        "operationId": "AdminPromotionsController_downlist",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PromotionVersionDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      }
+    },
+    "/api/admin/promotions/{id}/publish": {
+      "post": {
+        "operationId": "AdminPromotionsController_publish",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PromotionVersionDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      }
+    },
+    "/api/admin/promotions/{id}/cancel": {
+      "post": {
+        "operationId": "AdminPromotionsController_cancel",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PromotionVersionDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminPromotions"]
+      }
+    },
+    "/api/admin/questions": {
+      "get": {
+        "operationId": "AdminQuestionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminQuestions"]
+      },
+      "post": {
+        "operationId": "AdminQuestionsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/QuestionCreateDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminQuestions"]
+      }
+    },
+    "/api/admin/questions/{id}": {
+      "get": {
+        "operationId": "AdminQuestionsController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminQuestions"]
+      },
+      "patch": {
+        "operationId": "AdminQuestionsController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/QuestionUpdateDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminQuestions"]
+      }
+    },
+    "/api/admin/exams": {
+      "get": {
+        "operationId": "AdminExamsController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminExams"]
+      },
+      "post": {
+        "operationId": "AdminExamsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ExamCreateDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminExams"]
+      }
+    },
+    "/api/admin/exams/{id}": {
+      "get": {
+        "operationId": "AdminExamsController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminExams"]
+      },
+      "patch": {
+        "operationId": "AdminExamsController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ExamCreateDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminExams"]
+      }
+    },
+    "/api/admin/exams/{id}/publish": {
+      "post": {
+        "operationId": "AdminExamsController_publish",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminExams"]
+      }
+    },
+    "/api/exams": {
+      "get": {
+        "operationId": "ExamsController_list",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/exams/{id}": {
+      "get": {
+        "operationId": "ExamsController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/exams/{id}/attempts": {
+      "post": {
+        "operationId": "ExamsController_start",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/attempts/{id}/answers/{questionSnapshotId}": {
+      "put": {
+        "operationId": "ExamsController_save",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "questionSnapshotId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SaveAnswerDto" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/attempts/{id}/submit": {
+      "post": {
+        "operationId": "ExamsController_submit",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SubmitDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AttemptResultDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["Exams"]
+      }
+    },
+    "/api/me/exam-attempts": {
+      "get": {
+        "operationId": "ExamsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/exam-attempts/{id}": {
+      "get": {
+        "operationId": "ExamsController_result",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Exams"]
+      }
+    },
+    "/api/community/posts": {
+      "get": {
+        "operationId": "CommunityController_list",
+        "parameters": [
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      },
+      "post": {
+        "operationId": "CommunityController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PostDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/community/posts/{id}": {
+      "get": {
+        "operationId": "CommunityController_detail",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } },
+          {
+            "name": "authorization",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      },
+      "delete": {
+        "operationId": "CommunityController_deletePost",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/me/posts": {
+      "get": {
+        "operationId": "CommunityController_mine",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/community/posts/{id}/comments": {
+      "post": {
+        "operationId": "CommunityController_comment",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CommentDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/community/comments/{id}": {
+      "delete": {
+        "operationId": "CommunityController_deleteComment",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/community/comments/{id}/replies": {
+      "post": {
+        "operationId": "CommunityController_reply",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReplyDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/community/replies/{id}": {
+      "delete": {
+        "operationId": "CommunityController_deleteReply",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Community"]
+      }
+    },
+    "/api/admin/blocked-words": {
+      "get": {
+        "operationId": "AdminBlockedWordsController_list",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminBlockedWords"]
+      },
+      "post": {
+        "operationId": "AdminBlockedWordsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/BlockedWordDto" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminBlockedWords"]
+      }
+    },
+    "/api/admin/blocked-words/{id}": {
+      "patch": {
+        "operationId": "AdminBlockedWordsController_update",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateBlockedWordDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminBlockedWords"]
+      },
+      "delete": {
+        "operationId": "AdminBlockedWordsController_remove",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["AdminBlockedWords"]
+      }
+    },
+    "/api/home/featured": {
+      "get": {
+        "operationId": "HomeController_featured",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FeaturedCourseDto" }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Home"]
+      }
+    },
+    "/api/home/promotions": {
+      "get": {
+        "operationId": "HomeController_promotions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/HomePromotionsDto" } }
+            }
+          },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "tags": ["Home"]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "summary": "Process liveness probe",
+        "tags": ["health"]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": { "description": "" },
+          "default": {
+            "description": "Standard API error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorDto" } }
+            }
+          }
+        },
+        "summary": "Database readiness probe",
+        "tags": ["health"]
+      }
+    }
+  },
+  "info": {
+    "title": "知序课堂 API",
+    "description": "Online education backend API",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": { "bearer": { "scheme": "bearer", "bearerFormat": "JWT", "type": "http" } },
+    "schemas": {
+      "RegisterDto": { "type": "object", "properties": {} },
+      "PublicUserDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "email": { "type": "string" },
+          "nickname": { "type": "string" },
+          "avatarFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "gender": { "type": "string", "enum": ["undisclosed", "female", "male"] },
+          "role": { "type": "string", "enum": ["user", "admin"] }
+        },
+        "required": ["id", "email", "nickname", "avatarFileId", "gender", "role"]
+      },
+      "LoginDto": { "type": "object", "properties": {} },
+      "AuthSessionDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "user": { "$ref": "#/components/schemas/PublicUserDto" }
+        },
+        "required": ["accessToken", "user"]
+      },
+      "OverviewDto": {
+        "type": "object",
+        "properties": {
+          "learning": { "type": "number", "minimum": 0 },
+          "orders": { "type": "number", "minimum": 0 },
+          "coupons": { "type": "number", "minimum": 0 },
+          "exams": { "type": "number", "minimum": 0 },
+          "posts": { "type": "number", "minimum": 0 }
+        },
+        "required": ["learning", "orders", "coupons", "exams", "posts"]
+      },
+      "ProfileDto": { "type": "object", "properties": {} },
+      "PasswordDto": { "type": "object", "properties": {} },
+      "UserImageUploadResponseDto": {
+        "type": "object",
+        "properties": { "fileId": { "type": "string", "format": "uuid" } },
+        "required": ["fileId"]
+      },
+      "CourseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "coverFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "summary": { "type": "string" },
+          "instructor": { "type": "string" },
+          "originalPrice": { "type": "integer", "description": "Integer cents" },
+          "salePrice": { "type": "integer", "description": "Integer cents" },
+          "status": { "type": "string", "enum": ["draft", "published", "downlisted"] },
+          "createdAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "coverFileId",
+          "summary",
+          "instructor",
+          "originalPrice",
+          "salePrice",
+          "status",
+          "createdAt"
+        ]
+      },
+      "CoursePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CourseSummaryDto" }
+          },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" },
+          "total": { "type": "integer" }
+        },
+        "required": ["items", "page", "pageSize", "total"]
+      },
+      "ChapterDirectoryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "order": { "type": "integer" }
+        },
+        "required": ["id", "title", "order"]
+      },
+      "CourseDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "coverFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "summary": { "type": "string" },
+          "instructor": { "type": "string" },
+          "originalPrice": { "type": "integer", "description": "Integer cents" },
+          "salePrice": { "type": "integer", "description": "Integer cents" },
+          "status": { "type": "string", "enum": ["draft", "published", "downlisted"] },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "descriptionHtml": { "type": "string" },
+          "chapters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChapterDirectoryItemDto" }
+          },
+          "entitlement": { "type": "object", "additionalProperties": true }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "coverFileId",
+          "summary",
+          "instructor",
+          "originalPrice",
+          "salePrice",
+          "status",
+          "createdAt",
+          "descriptionHtml",
+          "chapters",
+          "entitlement"
+        ]
+      },
+      "AdminCourseListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "coverFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "summary": { "type": "string" },
+          "instructor": { "type": "string" },
+          "originalPrice": { "type": "integer", "description": "Integer cents" },
+          "salePrice": { "type": "integer", "description": "Integer cents" },
+          "status": { "type": "string", "enum": ["draft", "published", "downlisted"] },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "version": { "type": "integer" },
+          "chaptersCount": { "type": "integer" },
+          "activePromotion": { "type": "string", "nullable": true }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "coverFileId",
+          "summary",
+          "instructor",
+          "originalPrice",
+          "salePrice",
+          "status",
+          "createdAt",
+          "version",
+          "chaptersCount",
+          "activePromotion"
+        ]
+      },
+      "AdminCoursePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminCourseListItemDto" }
+          },
+          "page": { "type": "integer" },
+          "pageSize": { "type": "integer" },
+          "total": { "type": "integer" }
+        },
+        "required": ["items", "page", "pageSize", "total"]
+      },
+      "AdminChapterDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "order": { "type": "integer" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "mediaFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "contentHtml": { "type": "string", "nullable": true }
+        },
+        "required": ["id", "title", "order", "type", "mediaFileId", "contentHtml"]
+      },
+      "AdminCourseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "coverFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "summary": { "type": "string" },
+          "instructor": { "type": "string" },
+          "originalPrice": { "type": "integer", "description": "Integer cents" },
+          "salePrice": { "type": "integer", "description": "Integer cents" },
+          "status": { "type": "string", "enum": ["draft", "published", "downlisted"] },
+          "createdAt": { "format": "date-time", "type": "string" },
+          "descriptionHtml": { "type": "string" },
+          "typeLocked": { "type": "boolean" },
+          "version": { "type": "integer" },
+          "updatedAt": { "format": "date-time", "type": "string" },
+          "chapters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminChapterDto" }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "coverFileId",
+          "summary",
+          "instructor",
+          "originalPrice",
+          "salePrice",
+          "status",
+          "createdAt",
+          "descriptionHtml",
+          "typeLocked",
+          "version",
+          "updatedAt",
+          "chapters"
+        ]
+      },
+      "CourseCreateDto": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "coverFileId": { "type": "string", "format": "uuid", "nullable": true },
+          "summary": { "type": "string" },
+          "descriptionHtml": { "type": "string" },
+          "instructor": { "type": "string" },
+          "originalPrice": { "type": "integer", "description": "Amount in integer cents" },
+          "salePrice": { "type": "integer", "description": "Amount in integer cents" }
+        },
+        "required": [
+          "title",
+          "type",
+          "summary",
+          "descriptionHtml",
+          "instructor",
+          "originalPrice",
+          "salePrice"
+        ]
+      },
+      "CourseUpdateDto": { "type": "object", "properties": {} },
+      "ApiErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "fieldErrors": { "type": "object", "additionalProperties": { "type": "string" } },
+          "hitWords": { "type": "array", "items": { "type": "string" } },
+          "requestId": { "type": "string" }
+        },
+        "required": ["code", "message", "requestId"]
+      },
+      "CourseTypeDto": { "type": "object", "properties": {} },
+      "ChapterCreateDto": { "type": "object", "properties": {} },
+      "ChapterUpdateDto": { "type": "object", "properties": {} },
+      "ChapterMoveDto": { "type": "object", "properties": {} },
+      "ClaimCouponDto": { "type": "object", "properties": {} },
+      "CouponTemplateCreateDto": { "type": "object", "properties": {} },
+      "CouponTemplateUpdateDto": { "type": "object", "properties": {} },
+      "QuoteDto": {
+        "type": "object",
+        "properties": {
+          "courseId": { "type": "string", "format": "uuid" },
+          "couponId": { "type": "string", "format": "uuid" },
+          "purchaseKind": {
+            "type": "string",
+            "enum": ["regular", "group-buy", "seckill"],
+            "default": "regular"
+          },
+          "promotionId": { "type": "string", "format": "uuid" },
+          "groupId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["courseId"]
+      },
+      "QuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "courseId": { "type": "string", "format": "uuid" },
+          "purchaseKind": { "type": "string", "enum": ["regular", "group_buy", "seckill"] },
+          "originalPrice": { "type": "integer" },
+          "currentPrice": { "type": "integer" },
+          "discountAmount": { "type": "integer" },
+          "payableAmount": { "type": "integer" },
+          "expiresAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "purchaseKind",
+          "originalPrice",
+          "currentPrice",
+          "discountAmount",
+          "payableAmount",
+          "expiresAt"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": { "quoteId": { "type": "string", "format": "uuid" } },
+        "required": ["quoteId"]
+      },
+      "OrderResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "courseId": { "type": "string", "format": "uuid" },
+          "purchaseKind": { "type": "string", "enum": ["regular", "group_buy", "seckill"] },
+          "originalPrice": { "type": "integer" },
+          "currentPrice": { "type": "integer" },
+          "discountAmount": { "type": "integer" },
+          "payableAmount": { "type": "integer" },
+          "orderNo": { "type": "string" },
+          "quoteId": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["pending_payment", "pending_group", "paid", "refunded", "cancelled"]
+          },
+          "expiresAt": { "type": "string", "format": "date-time", "nullable": true },
+          "paidAt": { "type": "string", "format": "date-time", "nullable": true },
+          "createdAt": { "format": "date-time", "type": "string" }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "purchaseKind",
+          "originalPrice",
+          "currentPrice",
+          "discountAmount",
+          "payableAmount",
+          "orderNo",
+          "quoteId",
+          "status",
+          "expiresAt",
+          "paidAt",
+          "createdAt"
+        ]
+      },
+      "PromotionPurchaseDto": { "type": "object", "properties": {} },
+      "PromotionInputDto": { "type": "object", "properties": {} },
+      "PromotionUpdateDto": { "type": "object", "properties": {} },
+      "PromotionVersionDto": { "type": "object", "properties": {} },
+      "QuestionCreateDto": { "type": "object", "properties": {} },
+      "QuestionUpdateDto": { "type": "object", "properties": {} },
+      "ExamCreateDto": { "type": "object", "properties": {} },
+      "SaveAnswerDto": { "type": "object", "properties": {} },
+      "FinalAnswerDto": { "type": "object", "properties": {} },
+      "SubmitDto": {
+        "type": "object",
+        "properties": {
+          "answers": { "type": "array", "items": { "$ref": "#/components/schemas/FinalAnswerDto" } }
+        }
+      },
+      "AttemptQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "stem": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "score": { "type": "integer" },
+          "selectedOptionIds": { "type": "array", "items": { "type": "string" } },
+          "correctOptionIds": { "type": "array", "items": { "type": "string" } },
+          "explanation": { "type": "string" },
+          "earnedScore": { "type": "integer" }
+        },
+        "required": ["id", "stem", "options", "score", "selectedOptionIds"]
+      },
+      "AttemptResultDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "examId": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "enum": ["in_progress", "submitted", "auto_submitted"] },
+          "deadlineAt": { "format": "date-time", "type": "string" },
+          "submittedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "score": { "type": "integer", "nullable": true },
+          "passed": { "type": "boolean", "nullable": true },
+          "submitSource": { "type": "string", "nullable": true },
+          "questions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AttemptQuestionDto" }
+          },
+          "serverTime": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "examId",
+          "status",
+          "deadlineAt",
+          "submittedAt",
+          "score",
+          "passed",
+          "submitSource",
+          "questions",
+          "serverTime"
+        ]
+      },
+      "PostDto": { "type": "object", "properties": {} },
+      "CommentDto": { "type": "object", "properties": {} },
+      "ReplyDto": { "type": "object", "properties": {} },
+      "BlockedWordDto": { "type": "object", "properties": {} },
+      "UpdateBlockedWordDto": { "type": "object", "properties": {} },
+      "FeaturedCourseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["video", "audio", "article"] },
+          "originalPrice": { "type": "integer", "description": "Amount in integer cents" },
+          "salePrice": { "type": "integer", "description": "Amount in integer cents" },
+          "createdAt": { "type": "string", "format": "date-time", "description": "UTC timestamp" }
+        },
+        "required": ["id", "title", "type", "originalPrice", "salePrice", "createdAt"]
+      },
+      "HomePromotionDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": "string", "enum": ["group-buy", "seckill"] },
+          "lifecycle": { "type": "string", "enum": ["active"] },
+          "price": { "type": "integer", "description": "Amount in integer cents" },
+          "startAt": { "type": "string", "format": "date-time", "description": "UTC timestamp" },
+          "endAt": { "type": "string", "format": "date-time", "description": "UTC timestamp" }
+        },
+        "required": ["id", "type", "lifecycle", "price", "startAt", "endAt"]
+      },
+      "HomePromotionsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HomePromotionDto" }
+          },
+          "serverTime": { "type": "string", "format": "date-time", "description": "UTC timestamp" }
+        },
+        "required": ["items", "serverTime"]
+      }
+    }
+  }
+}

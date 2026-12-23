@@ -1,0 +1,10 @@
+.admin-layout {
+  --el-color-primary: var(--zx-blue-600);
+  --el-border-radius-base: var(--zx-radius-sm);
+  color: var(--zx-ink-900);
+  background: #eef3f9;
+}
+
+.admin-layout :where(.el-table, .el-form, .el-card) {
+  --el-border-color-lighter: var(--zx-border);
+}

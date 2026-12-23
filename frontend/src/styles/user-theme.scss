@@ -1,0 +1,43 @@
+.user-page-shell {
+  width: min(var(--zx-content-width), calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.user-section-heading {
+  display: flex;
+  gap: 24px;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.user-section-heading h2 {
+  margin: 0;
+  color: var(--zx-navy-900);
+  font-family: var(--zx-font-display);
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.25;
+}
+
+.user-section-heading p {
+  max-width: 520px;
+  margin: 8px 0 0;
+  color: var(--zx-ink-600);
+  line-height: 1.7;
+}
+
+.text-link {
+  flex: none;
+  color: var(--zx-blue-600);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .user-page-shell {
+    width: min(100% - 28px, var(--zx-content-width));
+  }
+
+  .user-section-heading {
+    align-items: flex-start;
+  }
+}

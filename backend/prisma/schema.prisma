@@ -1,0 +1,725 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum UserStatus {
+  active
+  disabled
+}
+
+enum UserGender {
+  undisclosed
+  female
+  male
+}
+
+enum UploadCategory {
+  image
+  media
+}
+
+enum UploadVisibility {
+  public
+  protected
+}
+
+enum UploadStatus {
+  pending
+  active
+  rejected
+  orphaned
+  deleted
+}
+
+enum CourseType {
+  video
+  audio
+  article
+}
+
+enum CourseStatus {
+  draft
+  published
+  downlisted
+}
+
+enum EntitlementSource {
+  regular_purchase
+  group_buy
+  seckill
+}
+
+enum UserCouponStatus {
+  unused
+  used
+  restored
+  invalidated
+}
+
+enum PurchaseKind {
+  regular
+  group_buy
+  seckill
+}
+
+enum OrderStatus {
+  pending_payment
+  pending_group
+  paid
+  cancelled
+  refunded
+}
+
+enum PromotionType {
+  group_buy
+  seckill
+}
+
+enum PromotionState {
+  published
+  downlisted
+  cancelled
+}
+
+enum GroupStatus {
+  forming
+  succeeded
+  failed
+}
+
+enum QuestionType {
+  single
+  multiple
+}
+
+enum ExamStatus {
+  draft
+  published
+}
+
+enum ExamAttemptStatus {
+  in_progress
+  submitted
+  auto_submitted
+}
+
+enum ExamSubmitSource {
+  manual
+  timeout
+}
+
+model User {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String              @unique @db.VarChar(320)
+  passwordHash    String              @map("password_hash") @db.VarChar(255)
+  nickname        String              @db.VarChar(50)
+  avatarFileId    String?             @map("avatar_file_id") @db.Uuid
+  gender          UserGender          @default(undisclosed)
+  role            UserRole            @default(user)
+  status          UserStatus          @default(active)
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions        AuthSession[]
+  uploads         UploadFile[]
+  entitlements    CourseEntitlement[]
+  learning        LearningRecord[]
+  favorites       CourseFavorite[]
+  coupons         UserCoupon[]
+  orderQuotes     OrderQuote[]
+  orders          Order[]
+  orderEvents     OrderEvent[]        @relation("OrderEventOperator")
+  idempotency     IdempotencyRecord[]
+  createdGroups   PromotionGroup[]    @relation("GroupCreator")
+  groupMembers    GroupMember[]
+  examAttempts    ExamAttempt[]
+  posts           Post[]
+  postLikes       PostLike[]
+  postComments    PostComment[]
+  commentReplies  CommentReply[]      @relation("ReplyAuthor")
+  targetedReplies CommentReply[]      @relation("ReplyTarget")
+
+  @@map("users")
+}
+
+model Post {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorId    String        @map("author_id") @db.Uuid
+  content     String        @db.Text
+  imageFileId String?       @map("image_file_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt   DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  author      User          @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  imageFile   UploadFile?   @relation(fields: [imageFileId], references: [id], onDelete: Restrict)
+  comments    PostComment[]
+  likes       PostLike[]
+
+  @@index([createdAt, id])
+  @@index([authorId, createdAt])
+  @@map("posts")
+}
+
+model PostLike {
+  postId    String   @map("post_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId, createdAt])
+  @@map("post_likes")
+}
+
+model PostComment {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  postId    String         @map("post_id") @db.Uuid
+  authorId  String         @map("author_id") @db.Uuid
+  content   String         @db.Text
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  post      Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  replies   CommentReply[]
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+  @@map("post_comments")
+}
+
+model CommentReply {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  commentId    String      @map("comment_id") @db.Uuid
+  authorId     String      @map("author_id") @db.Uuid
+  targetUserId String?     @map("target_user_id") @db.Uuid
+  content      String      @db.Text
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  comment      PostComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  author       User        @relation("ReplyAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  targetUser   User?       @relation("ReplyTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([commentId, createdAt])
+  @@index([authorId, createdAt])
+  @@map("comment_replies")
+}
+
+model BlockedWord {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  word           String   @db.VarChar(100)
+  normalizedWord String   @unique @map("normalized_word") @db.VarChar(100)
+  enabled        Boolean  @default(true)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([enabled])
+  @@map("blocked_words")
+}
+
+model UploadFile {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId         String           @map("owner_id") @db.Uuid
+  category        UploadCategory
+  relativePath    String           @unique @map("relative_path") @db.VarChar(255)
+  originalName    String           @map("original_name") @db.VarChar(255)
+  extension       String           @db.VarChar(16)
+  mimeType        String           @map("mime_type") @db.VarChar(100)
+  sizeBytes       BigInt           @map("size_bytes")
+  sha256          String           @db.Char(64)
+  width           Int?
+  height          Int?
+  durationSeconds Float?           @map("duration_seconds")
+  codec           String?          @db.VarChar(100)
+  visibility      UploadVisibility @default(protected)
+  status          UploadStatus
+  rejectionReason String?          @map("rejection_reason") @db.VarChar(500)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  owner           User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  courseCovers    Course[]         @relation("CourseCover")
+  chapterMedia    Chapter[]        @relation("ChapterMedia")
+  postImages      Post[]
+
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+  @@map("upload_files")
+}
+
+model Course {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String                 @db.VarChar(40)
+  type            CourseType
+  coverFileId     String?                @map("cover_file_id") @db.Uuid
+  summary         String                 @db.VarChar(500)
+  descriptionHtml String                 @map("description_html") @db.Text
+  instructor      String                 @db.VarChar(100)
+  originalPrice   BigInt                 @map("original_price")
+  salePrice       BigInt                 @map("sale_price")
+  status          CourseStatus           @default(draft)
+  typeLocked      Boolean                @default(false) @map("type_locked")
+  version         Int                    @default(1)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  coverFile       UploadFile?            @relation("CourseCover", fields: [coverFileId], references: [id], onDelete: Restrict)
+  chapters        Chapter[]
+  entitlements    CourseEntitlement[]
+  learningRecords LearningRecord[]
+  favorites       CourseFavorite[]
+  couponTemplates CouponTemplateCourse[]
+  orderQuotes     OrderQuote[]
+  orders          Order[]
+  promotions      Promotion[]
+
+  @@index([status, createdAt])
+  @@map("courses")
+}
+
+model Chapter {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId       String           @map("course_id") @db.Uuid
+  title          String           @db.VarChar(60)
+  orderNo        Int              @map("order_no")
+  type           CourseType
+  mediaFileId    String?          @map("media_file_id") @db.Uuid
+  contentHtml    String?          @map("content_html") @db.Text
+  archivedAt     DateTime?        @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  course         Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  mediaFile      UploadFile?      @relation("ChapterMedia", fields: [mediaFileId], references: [id], onDelete: Restrict)
+  lastForRecords LearningRecord[] @relation("LastLearningChapter")
+  learningVisits LearningVisit[]
+
+  @@unique([courseId, orderNo])
+  @@index([courseId, archivedAt, orderNo])
+  @@map("chapters")
+}
+
+model AuthSession {
+  id               String    @id @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  rotatedAt        DateTime? @map("rotated_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  clientSummary    String?   @map("client_summary") @db.VarChar(255)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("auth_sessions")
+}
+
+model CourseEntitlement {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String            @map("user_id") @db.Uuid
+  courseId      String            @map("course_id") @db.Uuid
+  source        EntitlementSource
+  sourceOrderId String            @map("source_order_id") @db.Uuid
+  grantedAt     DateTime          @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedAt     DateTime?         @map("revoked_at") @db.Timestamptz(3)
+  user          User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course        Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@index([userId, courseId])
+  @@index([sourceOrderId])
+  @@map("course_entitlements")
+}
+
+model LearningRecord {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String          @map("user_id") @db.Uuid
+  courseId      String          @map("course_id") @db.Uuid
+  lastChapterId String?         @map("last_chapter_id") @db.Uuid
+  lastVisitedAt DateTime        @default(now()) @map("last_visited_at") @db.Timestamptz(3)
+  completedAt   DateTime?       @map("completed_at") @db.Timestamptz(3)
+  user          User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course        Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  lastChapter   Chapter?        @relation("LastLearningChapter", fields: [lastChapterId], references: [id], onDelete: SetNull)
+  visits        LearningVisit[]
+
+  @@unique([userId, courseId])
+  @@index([userId, lastVisitedAt])
+  @@map("learning_records")
+}
+
+model LearningVisit {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recordId       String         @map("record_id") @db.Uuid
+  chapterId      String         @map("chapter_id") @db.Uuid
+  firstVisitedAt DateTime       @default(now()) @map("first_visited_at") @db.Timestamptz(3)
+  record         LearningRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  chapter        Chapter        @relation(fields: [chapterId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, chapterId])
+  @@index([chapterId])
+  @@map("learning_visits")
+}
+
+model CourseFavorite {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  courseId  String   @map("course_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId, createdAt])
+  @@map("course_favorites")
+}
+
+model CouponTemplate {
+  id                String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String                 @db.VarChar(40)
+  amount            BigInt
+  startAt           DateTime               @map("start_at") @db.Timestamptz(3)
+  endAt             DateTime               @map("end_at") @db.Timestamptz(3)
+  totalQuantity     Int                    @map("total_quantity")
+  perUserLimit      Int                    @default(1) @map("per_user_limit")
+  enabled           Boolean                @default(false)
+  activationVersion Int                    @default(0) @map("activation_version")
+  version           Int                    @default(1)
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  courses           CouponTemplateCourse[]
+  userCoupons       UserCoupon[]
+
+  @@index([enabled, startAt, endAt])
+  @@map("coupon_templates")
+}
+
+model CouponTemplateCourse {
+  templateId String         @map("template_id") @db.Uuid
+  courseId   String         @map("course_id") @db.Uuid
+  template   CouponTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  course     Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@id([templateId, courseId])
+  @@index([courseId])
+  @@map("coupon_template_courses")
+}
+
+model UserCoupon {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  templateId        String           @map("template_id") @db.Uuid
+  userId            String           @map("user_id") @db.Uuid
+  activationVersion Int              @map("activation_version")
+  status            UserCouponStatus @default(unused)
+  claimedAt         DateTime         @default(now()) @map("claimed_at") @db.Timestamptz(3)
+  usedAt            DateTime?        @map("used_at") @db.Timestamptz(3)
+  orderId           String?          @unique @map("order_id") @db.Uuid
+  template          CouponTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  user              User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  orderQuotes       OrderQuote[]     @relation("OrderQuoteCoupon")
+  orders            Order[]          @relation("OrderCoupon")
+
+  @@unique([templateId, userId, activationVersion])
+  @@index([userId, status, claimedAt])
+  @@index([templateId, activationVersion, status])
+  @@map("user_coupons")
+}
+
+model OrderQuote {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  courseId       String          @map("course_id") @db.Uuid
+  purchaseKind   PurchaseKind    @default(regular) @map("purchase_kind")
+  promotionId    String?         @map("promotion_id") @db.Uuid
+  groupId        String?         @map("group_id") @db.Uuid
+  couponId       String?         @map("coupon_id") @db.Uuid
+  originalPrice  BigInt          @map("original_price")
+  currentPrice   BigInt          @map("current_price")
+  discountAmount BigInt          @map("discount_amount")
+  payableAmount  BigInt          @map("payable_amount")
+  expiresAt      DateTime        @map("expires_at") @db.Timestamptz(3)
+  consumedAt     DateTime?       @map("consumed_at") @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course         Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  coupon         UserCoupon?     @relation("OrderQuoteCoupon", fields: [couponId], references: [id], onDelete: Restrict)
+  order          Order?
+  promotion      Promotion?      @relation("PromotionQuotes", fields: [promotionId], references: [id], onDelete: Restrict)
+  group          PromotionGroup? @relation("GroupQuotes", fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+  @@index([courseId, purchaseKind])
+  @@map("order_quotes")
+}
+
+model Order {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNo        String          @unique @map("order_no") @db.VarChar(32)
+  quoteId        String          @unique @map("quote_id") @db.Uuid
+  userId         String          @map("user_id") @db.Uuid
+  courseId       String          @map("course_id") @db.Uuid
+  purchaseKind   PurchaseKind    @default(regular) @map("purchase_kind")
+  promotionId    String?         @map("promotion_id") @db.Uuid
+  groupId        String?         @map("group_id") @db.Uuid
+  couponId       String?         @map("coupon_id") @db.Uuid
+  originalPrice  BigInt          @map("original_price")
+  currentPrice   BigInt          @map("current_price")
+  discountAmount BigInt          @map("discount_amount")
+  payableAmount  BigInt          @map("payable_amount")
+  status         OrderStatus     @default(pending_payment)
+  expiresAt      DateTime?       @map("expires_at") @db.Timestamptz(3)
+  paidAt         DateTime?       @map("paid_at") @db.Timestamptz(3)
+  refundedAt     DateTime?       @map("refunded_at") @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  quote          OrderQuote      @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course         Course          @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  coupon         UserCoupon?     @relation("OrderCoupon", fields: [couponId], references: [id], onDelete: Restrict)
+  events         OrderEvent[]
+  groupMember    GroupMember?
+  promotion      Promotion?      @relation("PromotionOrders", fields: [promotionId], references: [id], onDelete: Restrict)
+  group          PromotionGroup? @relation("GroupOrders", fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@unique([promotionId, userId])
+  @@index([userId, createdAt])
+  @@index([status, expiresAt, id])
+  @@map("orders")
+}
+
+model Promotion {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId     String           @map("course_id") @db.Uuid
+  type         PromotionType
+  price        BigInt
+  startAt      DateTime         @map("start_at") @db.Timestamptz(3)
+  endAt        DateTime         @map("end_at") @db.Timestamptz(3)
+  state        PromotionState   @default(published)
+  version      Int              @default(1)
+  cancelledAt  DateTime?        @map("cancelled_at") @db.Timestamptz(3)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  course       Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  groupBuyRule GroupBuyRule?
+  seckillRule  SeckillRule?
+  groups       PromotionGroup[]
+  members      GroupMember[]
+  orderQuotes  OrderQuote[]     @relation("PromotionQuotes")
+  orders       Order[]          @relation("PromotionOrders")
+
+  @@index([state, startAt, endAt])
+  @@index([courseId, startAt])
+  @@map("promotions")
+}
+
+model GroupBuyRule {
+  promotionId String    @id @map("promotion_id") @db.Uuid
+  targetSize  Int       @map("target_size")
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+
+  @@map("group_buy_rules")
+}
+
+model SeckillRule {
+  promotionId    String    @id @map("promotion_id") @db.Uuid
+  totalStock     Int       @map("total_stock")
+  remainingStock Int       @map("remaining_stock")
+  promotion      Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+
+  @@map("seckill_rules")
+}
+
+model PromotionGroup {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  promotionId String        @map("promotion_id") @db.Uuid
+  creatorId   String        @map("creator_id") @db.Uuid
+  status      GroupStatus   @default(forming)
+  memberCount Int           @default(0) @map("member_count")
+  expiresAt   DateTime      @map("expires_at") @db.Timestamptz(3)
+  succeededAt DateTime?     @map("succeeded_at") @db.Timestamptz(3)
+  failedAt    DateTime?     @map("failed_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  promotion   Promotion     @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  creator     User          @relation("GroupCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  members     GroupMember[]
+  orderQuotes OrderQuote[]  @relation("GroupQuotes")
+  orders      Order[]       @relation("GroupOrders")
+
+  @@index([promotionId, status, expiresAt])
+  @@index([status, expiresAt, id])
+  @@map("groups")
+}
+
+model GroupMember {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId     String         @map("group_id") @db.Uuid
+  promotionId String         @map("promotion_id") @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  orderId     String         @unique @map("order_id") @db.Uuid
+  paidAt      DateTime       @map("paid_at") @db.Timestamptz(3)
+  group       PromotionGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  promotion   Promotion      @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([promotionId, userId])
+  @@unique([groupId, userId])
+  @@index([groupId, paidAt])
+  @@map("group_members")
+}
+
+model OrderEvent {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId    String       @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  reason     String       @db.VarChar(100)
+  operatorId String?      @map("operator_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  operator   User?        @relation("OrderEventOperator", fields: [operatorId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scope        String   @db.VarChar(100)
+  userId       String   @map("user_id") @db.Uuid
+  key          String   @db.VarChar(200)
+  requestHash  String   @map("request_hash") @db.Char(64)
+  statusCode   Int?     @map("status_code")
+  responseBody Json?    @map("response_body")
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([scope, userId, key])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
+model Question {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type          QuestionType
+  stem          String                 @db.Text
+  explanation   String                 @db.Text
+  score         Int
+  enabled       Boolean                @default(true)
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  options       QuestionOption[]
+  examQuestions ExamQuestion[]
+  snapshots     ExamQuestionSnapshot[]
+
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  orderNo    Int      @map("order_no")
+  text       String   @db.Text
+  isCorrect  Boolean  @map("is_correct")
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, orderNo])
+  @@map("question_options")
+}
+
+model Exam {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String                 @db.VarChar(100)
+  description     String                 @db.Text
+  durationMinutes Int                    @map("duration_minutes")
+  passScore       Int                    @map("pass_score")
+  totalScore      Int                    @map("total_score")
+  status          ExamStatus             @default(draft)
+  publishedAt     DateTime?              @map("published_at") @db.Timestamptz(3)
+  version         Int                    @default(1)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  questions       ExamQuestion[]
+  snapshots       ExamQuestionSnapshot[]
+  attempts        ExamAttempt[]
+
+  @@index([status, publishedAt])
+  @@map("exams")
+}
+
+model ExamQuestion {
+  examId     String   @map("exam_id") @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  orderNo    Int      @map("order_no")
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@id([examId, questionId])
+  @@unique([examId, orderNo])
+  @@map("exam_questions")
+}
+
+model ExamQuestionSnapshot {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  examId           String       @map("exam_id") @db.Uuid
+  sourceQuestionId String       @map("source_question_id") @db.Uuid
+  orderNo          Int          @map("order_no")
+  type             QuestionType
+  stem             String       @db.Text
+  options          Json
+  correctOptionIds String[]     @map("correct_option_ids") @db.Uuid
+  explanation      String       @db.Text
+  score            Int
+  exam             Exam         @relation(fields: [examId], references: [id], onDelete: Restrict)
+  sourceQuestion   Question     @relation(fields: [sourceQuestionId], references: [id], onDelete: Restrict)
+  answers          ExamAnswer[]
+
+  @@unique([examId, orderNo])
+  @@unique([examId, sourceQuestionId])
+  @@map("exam_question_snapshots")
+}
+
+model ExamAttempt {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  examId       String            @map("exam_id") @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  startedAt    DateTime          @default(now()) @map("started_at") @db.Timestamptz(3)
+  deadlineAt   DateTime          @map("deadline_at") @db.Timestamptz(3)
+  submittedAt  DateTime?         @map("submitted_at") @db.Timestamptz(3)
+  submitSource ExamSubmitSource? @map("submit_source")
+  score        Int?
+  passed       Boolean?
+  status       ExamAttemptStatus @default(in_progress)
+  exam         Exam              @relation(fields: [examId], references: [id], onDelete: Restrict)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  answers      ExamAnswer[]
+
+  @@unique([examId, userId])
+  @@index([status, deadlineAt, id])
+  @@map("exam_attempts")
+}
+
+model ExamAnswer {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attemptId          String               @map("attempt_id") @db.Uuid
+  questionSnapshotId String               @map("question_snapshot_id") @db.Uuid
+  selectedOptionIds  String[]             @map("selected_option_ids") @db.Uuid
+  score              Int?
+  attempt            ExamAttempt          @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionSnapshot   ExamQuestionSnapshot @relation(fields: [questionSnapshotId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptId, questionSnapshotId])
+  @@map("exam_answers")
+}
