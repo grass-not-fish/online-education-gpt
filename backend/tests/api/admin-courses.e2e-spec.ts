@@ -254,6 +254,23 @@ describe('admin courses API', () => {
       .expect(409);
   });
 
+  it('accepts omitted course introduction and details and allows clearing them', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/admin/courses')
+      .set('Authorization', `Bearer ${token('admin')}`)
+      .send({ title: '可选内容课程', type: 'video', instructor: '讲师', originalPrice: 1000, salePrice: 500 })
+      .expect(201);
+    expect(created.body).toMatchObject({ summary: '', descriptionHtml: '' });
+
+    const cleared = await request(app.getHttpServer())
+      .patch(`/api/admin/courses/${(created.body as AdminCourseBody).id}`)
+      .set('Authorization', `Bearer ${token('admin')}`)
+      .set('If-Match', '"1"')
+      .send({ summary: '  ', descriptionHtml: '<p><br></p>' })
+      .expect(200);
+    expect(cleared.body).toMatchObject({ summary: '', descriptionHtml: '' });
+  });
+
   it('locks course type on the first chapter and keeps chapter order continuous after moves', async () => {
     const course = [...repository.courses.values()][0]!;
     const first = await request(app.getHttpServer())

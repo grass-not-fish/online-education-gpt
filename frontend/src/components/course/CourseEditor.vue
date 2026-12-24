@@ -92,20 +92,20 @@ const submit = () => {
 <template>
   <form class="course-editor" autocomplete="off" @submit.prevent="submit">
     <div class="form-field form-field--wide">
-      <div class="field-heading"><label for="course-title">课程名称</label><span>建议不超过 40 字</span></div>
+      <div class="field-heading"><label for="course-title" class="required-field-label">课程名称</label><span>建议不超过 40 字</span></div>
       <input id="course-title" v-model="title" v-bind="inputSuggestionAttributes" required :maxlength="COURSE_TITLE_MAX_LENGTH" placeholder="例如：TypeScript 系统入门" :disabled="lockCommercialFields" />
     </div>
     <div class="form-field">
-      <label for="course-type">课程类型</label>
-      <select id="course-type" v-model="type" :disabled="lockType"><option value="video">视频</option><option value="audio">音频</option><option v-if="props.course?.type === 'article'" value="article">图文（已有课程）</option></select>
+      <label for="course-type" class="required-field-label">课程类型</label>
+      <select id="course-type" v-model="type" required :disabled="lockType"><option value="video">视频</option><option value="audio">音频</option><option v-if="props.course?.type === 'article'" value="article">图文（已有课程）</option></select>
       <small v-if="hasLockedType">保存首个章节后，课程类型已锁定</small>
     </div>
-    <div class="form-field"><label for="course-instructor">讲师</label><input id="course-instructor" v-model="instructor" v-bind="inputSuggestionAttributes" required maxlength="40" placeholder="请输入讲师姓名" :disabled="isPublished" /></div>
-    <div class="form-field"><label for="course-original-price">原价（元）</label><input id="course-original-price" :value="originalPrice" v-bind="inputSuggestionAttributes" type="text" inputmode="decimal" placeholder="例如：299.00" required :disabled="lockCommercialFields" @input="handleMoneyInput($event, 'original')" /></div>
-    <div class="form-field"><label for="course-sale-price">售价（元）</label><input id="course-sale-price" :value="salePrice" v-bind="inputSuggestionAttributes" type="text" inputmode="decimal" placeholder="例如：199.00" required :disabled="lockCommercialFields" @input="handleMoneyInput($event, 'sale')" /></div>
-    <div class="form-field form-field--wide"><label for="course-summary">课程简介</label><AutoResizeTextarea id="course-summary" v-model="summary" v-bind="inputSuggestionAttributes" required maxlength="160" placeholder="用一句话介绍课程价值" :disabled="isPublished" /></div>
+    <div class="form-field"><label for="course-instructor" class="required-field-label">讲师</label><input id="course-instructor" v-model="instructor" v-bind="inputSuggestionAttributes" required maxlength="40" placeholder="请输入讲师姓名" :disabled="isPublished" /></div>
+    <div class="form-field"><label for="course-original-price" class="required-field-label">原价（元）</label><input id="course-original-price" :value="originalPrice" v-bind="inputSuggestionAttributes" type="text" inputmode="decimal" placeholder="例如：299.00" required :disabled="lockCommercialFields" @input="handleMoneyInput($event, 'original')" /></div>
+    <div class="form-field"><label for="course-sale-price" class="required-field-label">售价（元）</label><input id="course-sale-price" :value="salePrice" v-bind="inputSuggestionAttributes" type="text" inputmode="decimal" placeholder="例如：199.00" required :disabled="lockCommercialFields" @input="handleMoneyInput($event, 'sale')" /></div>
+    <div class="form-field form-field--wide"><label for="course-summary">课程简介</label><AutoResizeTextarea id="course-summary" v-model="summary" v-bind="inputSuggestionAttributes" maxlength="160" placeholder="用一句话介绍课程价值（可选）" :disabled="isPublished" /></div>
     <div class="form-field form-field--wide">
-      <label>详细介绍</label>
+      <label>详细介绍（可选）</label>
       <RichTextContent v-if="isPublished" :html="description" class="readonly-content" />
       <RichTextEditor v-else v-model="description" />
     </div>

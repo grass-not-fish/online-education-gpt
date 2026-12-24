@@ -12,7 +12,7 @@ export class AdminDashboardService {
     const start = Date.UTC(
       localToday.getUTCFullYear(),
       localToday.getUTCMonth(),
-      localToday.getUTCDate() - 14,
+      localToday.getUTCDate() - 15,
     ) - shanghaiOffsetMs;
     const end = start + 15 * dayMs;
     const [previousUsers, users, orders] = await Promise.all([
@@ -23,7 +23,6 @@ export class AdminDashboardService {
       }),
       this.prisma.order.findMany({
         where: {
-          status: { in: ['paid', 'pending_group'] },
           paidAt: { gte: new Date(start), lt: new Date(end) },
         },
         select: { paidAt: true, payableAmount: true },
@@ -53,37 +52,41 @@ export class AdminDashboardService {
     return days.map((day) => ({ ...day, userCount: (total += day.userCount) }));
   }
 
-  async summary() {
+  async summary(now = new Date()) {
+    const localToday = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    const todayStart = new Date(Date.UTC(
+      localToday.getUTCFullYear(), localToday.getUTCMonth(), localToday.getUTCDate(),
+    ) - 8 * 60 * 60 * 1000);
+    const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
     const [
+      todayOrders,
       users,
-      courses,
       publishedCourses,
-      groupBuys,
-      seckills,
-      exams,
+      activeGroupBuys,
+      activeSeckills,
       publishedExams,
-      coupons,
       enabledCoupons,
     ] = await Promise.all([
+      this.prisma.order.aggregate({
+        where: { status: { in: ['paid', 'pending_group'] }, paidAt: { gte: todayStart, lt: tomorrowStart } },
+        _count: { _all: true },
+        _sum: { payableAmount: true },
+      }),
       this.prisma.user.count({ where: { role: 'user' } }),
-      this.prisma.course.count(),
       this.prisma.course.count({ where: { status: 'published' } }),
-      this.prisma.promotion.count({ where: { type: 'group_buy' } }),
-      this.prisma.promotion.count({ where: { type: 'seckill' } }),
-      this.prisma.exam.count(),
+      this.prisma.promotion.count({ where: { type: 'group_buy', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } }),
+      this.prisma.promotion.count({ where: { type: 'seckill', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } }),
       this.prisma.exam.count({ where: { status: 'published' } }),
-      this.prisma.couponTemplate.count(),
       this.prisma.couponTemplate.count({ where: { enabled: true } }),
     ]);
     return {
+      todayOrderCount: todayOrders._count._all,
+      todayOrderAmountCents: Number(todayOrders._sum.payableAmount ?? 0),
       users,
-      courses,
       publishedCourses,
-      groupBuys,
-      seckills,
-      exams,
+      activeGroupBuys,
+      activeSeckills,
       publishedExams,
-      coupons,
       enabledCoupons,
     };
   }

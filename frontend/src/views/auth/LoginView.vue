@@ -42,9 +42,9 @@ const submit = async () => {
     <p class="auth-card__lead">继续你的学习路径，让每一步都有迹可循。</p>
 
     <form autocomplete="off" @submit.prevent="submit">
-      <label>邮箱<input v-model="form.email" v-bind="inputSuggestionAttributes" name="email" type="email" placeholder="请输入邮箱" required /></label>
+      <label><span class="required-field-label">邮箱</span><input v-model="form.email" v-bind="inputSuggestionAttributes" name="email" type="email" placeholder="请输入邮箱" required /></label>
       <div class="password-field">
-        <label for="login-password">密码</label>
+        <label for="login-password" class="required-field-label">密码</label>
         <div class="password-input">
           <input id="login-password" v-model="form.password" v-bind="inputSuggestionAttributes" name="password" :type="passwordVisible ? 'text' : 'password'" maxlength="8" placeholder="请输入 8 位密码" required />
           <button type="button" data-password-visibility :aria-label="passwordVisible ? '隐藏密码' : '显示密码'" :aria-pressed="passwordVisible" @click="passwordVisible = !passwordVisible"><PasswordVisibilityIcon :visible="passwordVisible" /></button>

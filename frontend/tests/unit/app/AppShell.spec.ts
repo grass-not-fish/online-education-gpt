@@ -6,6 +6,7 @@ import { createZhixuApp } from '@/app/createApp'
 import { apiClient } from '@/api/client'
 import { createZhixuRouter } from '@/router'
 import type { UserRole } from '@/types/auth'
+import { stopIdleSession } from '@/services/sessionIdle'
 
 const originalAdapter = apiClient.defaults.adapter
 
@@ -20,8 +21,9 @@ describe('application shell', () => {
       return { config, status: 200, statusText: 'OK', headers: {},
         data: config.url === '/auth/refresh' ? { accessToken: 'token', user }
           : config.url === '/me' ? user
-            : config.url === '/admin/dashboard/summary' ? { users: 0, courses: 0, publishedCourses: 0,
-              groupBuys: 0, seckills: 0, exams: 0, publishedExams: 0, coupons: 0, enabledCoupons: 0 }
+            : config.url === '/admin/dashboard/trends' ? []
+            : config.url === '/admin/dashboard/summary' ? { todayOrderCount: 0, todayOrderAmountCents: 0,
+              users: 0, publishedCourses: 0, activeGroupBuys: 0, activeSeckills: 0, publishedExams: 0, enabledCoupons: 0 }
               : { items: [], total: 0 } }
     }) satisfies AxiosAdapter
     const router = createZhixuRouter()
@@ -40,6 +42,7 @@ describe('application shell', () => {
     app?.unmount()
     app = undefined
     apiClient.defaults.adapter = originalAdapter
+    stopIdleSession()
   })
 
   it('renders the route inside the selected layout', async () => {

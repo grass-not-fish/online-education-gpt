@@ -7,8 +7,7 @@ import { getAdminDashboardSummary, getAdminDashboardTrends, type AdminDashboardT
 interface SummaryItem {
   domain: string
   label: string
-  count: number
-  detail: string
+  count: string
   mark: string
 }
 
@@ -16,6 +15,8 @@ const loading = ref(true)
 const errorMessage = ref('')
 const summaries = ref<SummaryItem[]>([])
 const trends = ref<AdminDashboardTrendDay[]>([])
+const hoveredUser = ref<number | null>(null)
+const hoveredOrders = ref<number | null>(null)
 const maxUsers = computed(() => Math.max(1, ...trends.value.map((day) => day.userCount)))
 const maxOrders = computed(() => Math.max(1, ...trends.value.map((day) => day.orderCount)))
 const maxAmount = computed(() => Math.max(1, ...trends.value.map((day) => day.orderAmountCents)))
@@ -32,12 +33,14 @@ const load = async () => {
     trends.value = dailyTrends
 
     summaries.value = [
-      { domain: 'users', label: '用户', count: counts.users, detail: '已注册普通用户', mark: '人' },
-      { domain: 'courses', label: '课程', count: counts.courses, detail: `${counts.publishedCourses} 门已发布`, mark: '课' },
-      { domain: 'group-buys', label: '拼团', count: counts.groupBuys, detail: '全部拼团活动', mark: '团' },
-      { domain: 'seckills', label: '秒杀', count: counts.seckills, detail: '全部秒杀活动', mark: '秒' },
-      { domain: 'exams', label: '考试', count: counts.exams, detail: `${counts.publishedExams} 场已发布`, mark: '考' },
-      { domain: 'coupons', label: '优惠券', count: counts.coupons, detail: `${counts.enabledCoupons} 张已启用`, mark: '券' },
+      { domain: 'today-orders', label: '今日订单数量', count: String(counts.todayOrderCount), mark: '单' },
+      { domain: 'today-amount', label: '今日订单金额', count: `¥${yuan(counts.todayOrderAmountCents)}`, mark: '元' },
+      { domain: 'users', label: '用户', count: String(counts.users), mark: '人' },
+      { domain: 'courses', label: '已发布课程', count: String(counts.publishedCourses), mark: '课' },
+      { domain: 'group-buys', label: '进行中拼团', count: String(counts.activeGroupBuys), mark: '团' },
+      { domain: 'seckills', label: '进行中秒杀', count: String(counts.activeSeckills), mark: '秒' },
+      { domain: 'exams', label: '已发布考试', count: String(counts.publishedExams), mark: '考' },
+      { domain: 'coupons', label: '已启用优惠券', count: String(counts.enabledCoupons), mark: '券' },
     ]
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '工作台数据读取失败'
@@ -79,7 +82,6 @@ onMounted(() => {
           <div>
             <p>{{ item.label }}</p>
             <strong data-summary-count>{{ item.count }}</strong>
-            <small>{{ item.detail }}</small>
           </div>
         </article>
       </div>
@@ -87,7 +89,7 @@ onMounted(() => {
       <div class="dashboard-charts">
         <article class="chart-card" data-chart="users">
           <div class="chart-heading">
-            <div><p>用户趋势</p><h2>近 15 日用户数量增长</h2></div>
+            <div><p>用户统计</p><h2>近 15 日用户数量（不含今日）</h2></div>
             <span>每日累计普通用户数 · 最高 {{ maxUsers }} 人</span>
           </div>
           <div v-if="trends.length" class="chart-scroll">
@@ -95,10 +97,12 @@ onMounted(() => {
               <svg class="user-chart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="近 15 日每日累计普通用户数折线图">
                 <line v-for="y in [26, 115, 204]" :key="y" x1="32" :y1="y" x2="968" :y2="y" class="chart-gridline" />
                 <polyline :points="linePoints" fill="none" stroke="#2878ff" stroke-width="3" vector-effect="non-scaling-stroke" />
-                <circle v-for="(day, index) in trends" :key="day.date" :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="4" fill="#2878ff" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke">
-                  <title>{{ day.date }}：{{ day.userCount }} 人</title>
-                </circle>
+                <g v-for="(day, index) in trends" :key="day.date" tabindex="0" :aria-label="`${day.date}：${day.userCount} 人`" @mouseenter="hoveredUser = index" @mouseleave="hoveredUser = null" @focus="hoveredUser = index" @blur="hoveredUser = null">
+                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="4" fill="#2878ff" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" />
+                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="16" fill="transparent" />
+                </g>
               </svg>
+              <div v-if="hoveredUser !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.2 + hoveredUser * 6.686))}%` }">{{ trends[hoveredUser]?.date }}：{{ trends[hoveredUser]?.userCount }} 人</div>
               <div class="chart-dates"><span v-for="day in trends" :key="day.date">{{ shortDate(day.date) }}</span></div>
             </div>
           </div>
@@ -107,19 +111,20 @@ onMounted(() => {
 
         <article class="chart-card" data-chart="orders">
           <div class="chart-heading">
-            <div><p>订单趋势</p><h2>近 15 日订单数量与金额</h2></div>
-            <span>按支付日统计，已退款订单不计入</span>
+            <div><p>订单统计</p><h2>近 15 日订单数量与金额（不含今日）</h2></div>
+            <span>按支付日统计，退款不改变历史数据</span>
           </div>
           <div class="chart-legend"><span><i class="legend-orders"></i>订单数量（单，最高 {{ maxOrders }}）</span><span><i class="legend-amount"></i>实付金额（元，最高 {{ yuan(maxAmount) }}）</span></div>
           <div v-if="trends.length" class="chart-scroll">
             <div class="chart-inner order-chart">
-              <div v-for="day in trends" :key="day.date" class="bar-day">
+              <div v-for="(day, index) in trends" :key="day.date" class="bar-day" tabindex="0" @mouseenter="hoveredOrders = index" @mouseleave="hoveredOrders = null" @focus="hoveredOrders = index" @blur="hoveredOrders = null">
                 <div class="bar-pair">
-                  <span class="bar bar--orders" :style="{ height: `${day.orderCount / maxOrders * 100}%` }" :title="`${day.date}：${day.orderCount} 单`"></span>
-                  <span class="bar bar--amount" :style="{ height: `${day.orderAmountCents / maxAmount * 100}%` }" :title="`${day.date}：¥${yuan(day.orderAmountCents)}`"></span>
+                  <span class="bar bar--orders" :style="{ height: `${day.orderCount / maxOrders * 100}%` }"></span>
+                  <span class="bar bar--amount" :style="{ height: `${day.orderAmountCents / maxAmount * 100}%` }"></span>
                 </div>
                 <small>{{ shortDate(day.date) }}</small>
               </div>
+              <div v-if="hoveredOrders !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.33 + hoveredOrders * 6.667))}%` }">{{ trends[hoveredOrders]?.date }}：{{ trends[hoveredOrders]?.orderCount }} 单 · ¥{{ yuan(trends[hoveredOrders]?.orderAmountCents ?? 0) }}</div>
             </div>
           </div>
           <p v-else class="chart-empty">暂无趋势数据</p>
@@ -134,13 +139,13 @@ onMounted(() => {
 .dashboard-heading p { margin: 0; color: #2878ff; font-size: 11px; font-weight: 900; letter-spacing: .14em; }
 .dashboard-heading h1 { margin: 6px 0 0; color: #142844; font-size: 30px; }
 .dashboard-heading > span { max-width: 460px; color: #718097; font-size: 13px; }
-.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.summary-card { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 14px; min-height: 172px; padding: 22px; overflow: hidden; border: 1px solid #e0e7f0; border-radius: 16px; background: #fff; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.summary-card { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; min-height: 140px; padding: 16px; overflow: hidden; border: 1px solid #e0e7f0; border-radius: 16px; background: #fff; }
 .summary-card::after { position: absolute; right: -24px; bottom: -42px; width: 110px; height: 110px; border: 18px solid #f0f5fb; border-radius: 50%; content: ''; }
-.summary-card__mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 13px; color: #164f9a; background: #e8f1ff; font-family: 'Songti SC', serif; font-size: 18px; font-weight: 800; }
+.summary-card__mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; color: #164f9a; background: #e8f1ff; font-family: 'Songti SC', serif; font-size: 16px; font-weight: 800; }
 .summary-card p { margin: 2px 0 0; color: #52637a; font-size: 13px; font-weight: 800; }
-.summary-card strong { display: block; margin-top: 8px; color: #142844; font-size: 34px; line-height: 1; }
-.summary-card small { display: block; margin-top: 8px; color: #8995a8; }
+.summary-card strong { display: block; margin-top: 8px; color: #142844; font-size: clamp(20px, 2.2vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.summary-card > div { position: relative; z-index: 1; min-width: 0; }
 .dashboard-state { padding: 40px; color: #718097; text-align: center; }
 .dashboard-charts { display: grid; gap: 16px; margin-top: 20px; }
 .chart-card { min-width: 0; padding: 24px 26px 22px; border: 1px solid #e0e7f0; border-radius: 16px; background: #fff; }
@@ -148,8 +153,9 @@ onMounted(() => {
 .chart-heading p { margin: 0 0 5px; color: #2878ff; font-size: 12px; font-weight: 800; }
 .chart-heading h2 { margin: 0; color: #142844; font-size: 19px; }
 .chart-heading > span { color: #8190a4; font-size: 12px; }
-.chart-scroll { overflow-x: auto; margin-top: 20px; }
-.chart-inner { min-width: 720px; }
+.chart-scroll { margin-top: 20px; }
+.chart-inner { position: relative; min-width: 0; }
+.chart-tooltip { position: absolute; z-index: 2; top: 0; width: max-content; max-width: 190px; padding: 7px 10px; border-radius: 7px; color: #fff; background: #142844; box-shadow: 0 5px 15px rgba(20, 40, 68, .2); font-size: 12px; pointer-events: none; transform: translateX(-50%); }
 .user-chart { display: block; width: 100%; height: 220px; overflow: visible; }
 .chart-gridline { stroke: #e9eef5; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-dates { display: grid; grid-template-columns: repeat(15, 1fr); margin: 5px 0 0; color: #8190a4; font-size: 11px; text-align: center; }
@@ -166,6 +172,5 @@ onMounted(() => {
 .bar--amount { background: #e7a848; }
 .bar-day small { margin-top: 7px; color: #8190a4; font-size: 11px; white-space: nowrap; }
 .chart-empty { padding: 75px 0; color: #8190a4; text-align: center; }
-@media (max-width: 1180px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .summary-grid { grid-template-columns: 1fr; } .chart-card { padding: 20px 16px; } .chart-heading { align-items: start; flex-direction: column; } }
+@media (max-width: 640px) { .chart-card { padding: 20px 16px; } .chart-heading { align-items: start; flex-direction: column; } }
 </style>

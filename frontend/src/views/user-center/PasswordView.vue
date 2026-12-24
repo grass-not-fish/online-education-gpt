@@ -36,21 +36,21 @@ const save = async () => {
     <header><p>账户安全</p><h1>修改密码</h1><span>新密码固定为 8 位，并同时包含英文字母和数字。</span></header>
     <form class="settings-card" @submit.prevent="save">
       <div class="password-field">
-        <label for="current-password">当前密码</label>
+        <label for="current-password" class="required-field-label">当前密码</label>
         <div class="password-input">
           <input id="current-password" v-model="form.currentPassword" :type="visible.current ? 'text' : 'password'" autocomplete="current-password" maxlength="8" placeholder="请输入当前密码" required />
           <button type="button" data-password-visibility :aria-label="visible.current ? '隐藏当前密码' : '显示当前密码'" :aria-pressed="visible.current" @click="visible.current = !visible.current"><PasswordVisibilityIcon :visible="visible.current" /></button>
         </div>
       </div>
       <div class="password-field">
-        <label for="new-password">新密码</label>
+        <label for="new-password" class="required-field-label">新密码</label>
         <div class="password-input">
           <input id="new-password" v-model="form.newPassword" :type="visible.next ? 'text' : 'password'" autocomplete="new-password" minlength="8" maxlength="8" placeholder="请输入 8 位字母与数字" required />
           <button type="button" data-password-visibility :aria-label="visible.next ? '隐藏新密码' : '显示新密码'" :aria-pressed="visible.next" @click="visible.next = !visible.next"><PasswordVisibilityIcon :visible="visible.next" /></button>
         </div>
       </div>
       <div class="password-field">
-        <label for="confirm-password">确认新密码</label>
+        <label for="confirm-password" class="required-field-label">确认新密码</label>
         <div class="password-input">
           <input id="confirm-password" v-model="form.confirmPassword" :type="visible.confirm ? 'text' : 'password'" autocomplete="new-password" minlength="8" maxlength="8" placeholder="请再次输入新密码" required />
           <button type="button" data-password-visibility :aria-label="visible.confirm ? '隐藏确认新密码' : '显示确认新密码'" :aria-pressed="visible.confirm" @click="visible.confirm = !visible.confirm"><PasswordVisibilityIcon :visible="visible.confirm" /></button>

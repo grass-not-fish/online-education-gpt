@@ -51,7 +51,7 @@ const save = async () => {
     <header><p>账户设置</p><h1>修改资料</h1><span>邮箱作为登录账号，不支持在此修改。</span></header>
     <form class="settings-card" @submit.prevent="save">
       <label>邮箱<input data-profile-email :value="user?.email" type="email" readonly /></label>
-      <label>昵称<input v-model="form.nickname" data-profile-nickname maxlength="30" placeholder="请输入昵称" required /></label>
+      <label><span class="required-field-label">昵称</span><input v-model="form.nickname" data-profile-nickname maxlength="30" placeholder="请输入昵称" required /></label>
       <fieldset>
         <legend>头像</legend>
         <label class="avatar-picker" data-avatar-picker>

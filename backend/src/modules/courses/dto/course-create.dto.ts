@@ -9,6 +9,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 import type { CourseType } from '../domain/course.types';
@@ -32,17 +33,17 @@ export class CourseCreateDto {
   @IsUUID()
   coverFileId!: string | null;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @Transform(({ value }: { value: unknown }) => trimInput(value))
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsString()
-  @MinLength(1)
   @MaxLength(500)
-  summary!: string;
+  summary?: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsString()
-  @MinLength(1)
-  descriptionHtml!: string;
+  descriptionHtml?: string;
 
   @ApiProperty()
   @Transform(({ value }: { value: unknown }) => trimInput(value))

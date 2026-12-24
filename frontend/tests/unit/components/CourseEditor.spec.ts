@@ -100,7 +100,8 @@ describe('CourseEditor', () => {
     expect(wrapper.get('#course-instructor').attributes('placeholder')).toBe('请输入讲师姓名')
     expect(wrapper.get('#course-original-price').attributes('placeholder')).toBe('例如：299.00')
     expect(wrapper.get('#course-sale-price').attributes('placeholder')).toBe('例如：199.00')
-    expect(wrapper.get('#course-summary').attributes('placeholder')).toBe('用一句话介绍课程价值')
+    expect(wrapper.get('#course-summary').attributes('placeholder')).toBe('用一句话介绍课程价值（可选）')
+    expect(wrapper.get('#course-summary').attributes('required')).toBeUndefined()
     expect(wrapper.get('#course-cover').attributes('type')).toBe('file')
   })
 
@@ -134,6 +135,14 @@ describe('CourseEditor', () => {
     await wrapper.get('form').trigger('submit')
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ originalPrice: 0, salePrice: 0 })
     wrapper.unmount()
+  })
+
+  it('allows an empty introduction and details while marking required fields', async () => {
+    const wrapper = mountEditor()
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ summary: '', description: '' })
+    expect(wrapper.get('label[for="course-title"]').classes()).toContain('required-field-label')
+    expect(wrapper.get('label[for="course-summary"]').classes()).not.toContain('required-field-label')
   })
 
   it('lets a draft edit every basic field and exposes the recommended title length', () => {

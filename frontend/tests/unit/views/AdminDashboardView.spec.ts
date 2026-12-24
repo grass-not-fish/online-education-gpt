@@ -16,7 +16,7 @@ const days = Array.from({ length: 15 }, (_, index) => ({
   orderAmountCents: index * 125,
 }))
 
-it('loads six cards and two full-width trend charts', async () => {
+it('loads eight cards and two full-width trend charts', async () => {
   const calls: string[] = []
   let resolve!: (value: ReturnType<typeof ok>) => void
   apiClient.defaults.adapter = (async (config) => {
@@ -27,24 +27,30 @@ it('loads six cards and two full-width trend charts', async () => {
   expect(wrapper.text()).toContain('正在汇总业务数据')
   await flushPromises()
   expect(calls).toEqual(['/admin/dashboard/summary', '/admin/dashboard/trends'])
-  resolve(ok({ url: '/admin/dashboard/summary' } as never, { users: 1, courses: 2, publishedCourses: 1,
-    groupBuys: 3, seckills: 4, exams: 5, publishedExams: 2, coupons: 6, enabledCoupons: 3 }))
+  resolve(ok({ url: '/admin/dashboard/summary' } as never, { todayOrderCount: 2, todayOrderAmountCents: 1250,
+    users: 1, publishedCourses: 1, activeGroupBuys: 3, activeSeckills: 4, publishedExams: 2, enabledCoupons: 3 }))
   await flushPromises()
-  expect(wrapper.findAll('[data-summary-domain]')).toHaveLength(6)
-  expect(wrapper.get('[data-summary-domain="courses"] [data-summary-count]').text()).toBe('2')
-  expect(wrapper.text()).toContain('1 门已发布')
+  expect(wrapper.findAll('[data-summary-domain]')).toHaveLength(8)
+  expect(wrapper.get('[data-summary-domain="today-orders"] [data-summary-count]').text()).toBe('2')
+  expect(wrapper.get('[data-summary-domain="today-amount"] [data-summary-count]').text()).toBe('¥12.50')
+  expect(wrapper.get('[data-summary-domain="courses"] [data-summary-count]').text()).toBe('1')
+  expect(wrapper.text()).not.toContain('已注册普通用户')
   expect(wrapper.findAll('.chart-card')).toHaveLength(2)
-  expect(wrapper.findAll('[data-chart="users"] circle')).toHaveLength(15)
+  expect(wrapper.findAll('[data-chart="users"] g[tabindex]')).toHaveLength(15)
   expect(wrapper.findAll('[data-chart="orders"] .bar-day')).toHaveLength(15)
-  expect(wrapper.text()).toContain('近 15 日订单数量与金额')
+  expect(wrapper.text()).toContain('近 15 日订单数量与金额（不含今日）')
+  await wrapper.get('[data-chart="orders"] .bar-day').trigger('mouseenter')
+  expect(wrapper.get('[data-chart="orders"] .chart-tooltip').text()).toContain('¥0.00')
+  await wrapper.get('[data-chart="users"] g[tabindex]').trigger('mouseenter')
+  expect(wrapper.get('[data-chart="users"] .chart-tooltip').text()).toContain('1 人')
 })
 
 it('shows zero counts', async () => {
-  apiClient.defaults.adapter = (async (config) => ok(config, config.url === '/admin/dashboard/trends' ? days : { users: 0, courses: 0, publishedCourses: 0,
-    groupBuys: 0, seckills: 0, exams: 0, publishedExams: 0, coupons: 0, enabledCoupons: 0 })) satisfies AxiosAdapter
+  apiClient.defaults.adapter = (async (config) => ok(config, config.url === '/admin/dashboard/trends' ? days : { todayOrderCount: 0, todayOrderAmountCents: 0,
+    users: 0, publishedCourses: 0, activeGroupBuys: 0, activeSeckills: 0, publishedExams: 0, enabledCoupons: 0 })) satisfies AxiosAdapter
   const wrapper = mount(AdminDashboardView)
   await flushPromises()
-  expect(wrapper.findAll('[data-summary-count]').map((node) => node.text())).toEqual(['0', '0', '0', '0', '0', '0'])
+  expect(wrapper.findAll('[data-summary-count]').map((node) => node.text())).toEqual(['0', '¥0.00', '0', '0', '0', '0', '0', '0'])
 })
 
 it('shows a request error without stale cards', async () => {

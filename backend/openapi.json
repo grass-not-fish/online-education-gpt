@@ -2266,8 +2266,6 @@
         "required": [
           "title",
           "type",
-          "summary",
-          "descriptionHtml",
           "instructor",
           "originalPrice",
           "salePrice"

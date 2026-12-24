@@ -6,6 +6,7 @@ import AppRoot from '@/App.vue'
 import { createZhixuRouter } from '@/router'
 import { installAuthGuard } from '@/router/guard'
 import { useAuthStore } from '@/stores/authStore'
+import { setIdleSessionExpirationHandler } from '@/services/sessionIdle'
 
 interface CreateZhixuAppOptions {
   router?: Router
@@ -18,6 +19,12 @@ export function createZhixuApp(options: CreateZhixuAppOptions = {}): App<Element
 
   app.use(pinia)
   const auth = useAuthStore(pinia)
+  setIdleSessionExpirationHandler(() => {
+    auth.expireSession()
+    if (router.currentRoute.value.meta.requiresAuth) {
+      void router.replace({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })
+    }
+  })
   installAuthGuard(router, auth)
   app.use(router)
 

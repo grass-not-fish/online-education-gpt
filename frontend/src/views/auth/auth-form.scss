@@ -59,6 +59,11 @@ input:focus {
   gap: 9px;
 }
 
+.password-field > label {
+  display: block;
+  white-space: nowrap;
+}
+
 .password-input {
   position: relative;
 }

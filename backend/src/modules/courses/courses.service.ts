@@ -60,8 +60,9 @@ export class CoursesService {
     await this.validateUploadReference(input.coverFileId, 'image');
     const course = await this.repository.createCourse({
       ...input,
+      summary: input.summary ?? '',
       coverFileId: input.coverFileId ?? null,
-      descriptionHtml: await this.cleanRichText(input.descriptionHtml),
+      descriptionHtml: await this.cleanOptionalRichText(input.descriptionHtml),
       status: 'draft',
       typeLocked: false,
       version: 1,
@@ -85,7 +86,7 @@ export class CoursesService {
       descriptionHtml:
         patch.descriptionHtml === undefined
           ? course.descriptionHtml
-          : await this.cleanRichText(patch.descriptionHtml),
+          : await this.cleanOptionalRichText(patch.descriptionHtml),
     };
     return adminCourseResponse(await this.saveVersioned(updated, version));
   }
@@ -251,6 +252,11 @@ export class CoursesService {
         message: '课程引用的文件不可用或类型不匹配',
       });
     }
+  }
+
+  private async cleanOptionalRichText(value: string | undefined) {
+    if (!value || (!value.replace(/<[^>]+>|&nbsp;/gi, '').trim() && !/<img\b/i.test(value))) return '';
+    return this.cleanRichText(value);
   }
 
   private async cleanRichText(value: string) {

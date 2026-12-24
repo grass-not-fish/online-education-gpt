@@ -1,5 +1,6 @@
 import * as authApi from '@/api/auth'
 import { setAccessToken } from '@/api/client'
+import { hasIdleSessionExpired, recordSessionRequest, stopIdleSession } from '@/services/sessionIdle'
 import type { PublicUserDto } from '@/api/dto'
 import { fileUrl, fromDtoGender, toDtoGender } from '@/api/mappers'
 import type { AuthSession, Gender, PublicUser, RegisterInput } from '@/types/auth'
@@ -29,6 +30,7 @@ const identity = (user: PublicUser): AuthIdentity => ({
 export const login = async (email: string, password: string): Promise<AuthIdentity> => {
   const response = await authApi.loginRequest(normalizeEmail(email), password)
   setAccessToken(response.accessToken)
+  recordSessionRequest()
   return identity(toPublicUser(response.user))
 }
 
@@ -42,12 +44,18 @@ export const register = async (input: RegisterInput): Promise<PublicUser> => {
 }
 
 export const initializeAuth = async (): Promise<PublicUser | null> => {
+  if (hasIdleSessionExpired()) {
+    await logout().catch(() => undefined)
+    return null
+  }
   try {
     const response = await authApi.refreshRequest()
     setAccessToken(response.accessToken)
+    recordSessionRequest()
     return toPublicUser(await authApi.meRequest())
   } catch {
     setAccessToken(null)
+    stopIdleSession()
     return null
   }
 }
@@ -57,6 +65,7 @@ export const logout = async (): Promise<void> => {
     await authApi.logoutRequest()
   } finally {
     setAccessToken(null)
+    stopIdleSession()
   }
 }
 

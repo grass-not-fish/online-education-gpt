@@ -3,6 +3,7 @@ import { ElLoading } from 'element-plus'
 import 'element-plus/theme-chalk/base.css'
 import 'element-plus/theme-chalk/el-loading.css'
 import type { ApiErrorDto, AuthSessionDto } from './dto'
+import { expireIdleSession, hasIdleSessionExpired, recordSessionRequest } from '@/services/sessionIdle'
 
 let accessToken: string | null = null
 let refreshPromise: Promise<string> | null = null
@@ -74,6 +75,13 @@ export const apiClient = axios.create({
 })
 
 apiClient.interceptors.request.use((config) => {
+  if (config.url !== '/auth/logout' && config.url !== '/auth/login' && config.url !== '/auth/register') {
+    if (hasIdleSessionExpired()) {
+      expireIdleSession()
+      return Promise.reject(new ApiError('登录状态已失效，请重新登录', 'SESSION_IDLE', 401))
+    }
+    if (accessToken) recordSessionRequest()
+  }
   if (accessToken && config.url !== '/auth/refresh') config.headers.set('Authorization', `Bearer ${accessToken}`)
   else config.headers.delete('Authorization')
   if (!config.headers.has('X-Request-ID')) config.headers.set('X-Request-ID', createRequestId())

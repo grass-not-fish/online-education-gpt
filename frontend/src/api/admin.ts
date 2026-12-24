@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 export interface AdminDashboardSummary {
-  users: number; courses: number; publishedCourses: number; groupBuys: number; seckills: number
-  exams: number; publishedExams: number; coupons: number; enabledCoupons: number
+  todayOrderCount: number; todayOrderAmountCents: number; users: number; publishedCourses: number
+  activeGroupBuys: number; activeSeckills: number; publishedExams: number; enabledCoupons: number
 }
 export const getAdminDashboardSummary = async (): Promise<AdminDashboardSummary> =>
   (await apiClient.get<AdminDashboardSummary>('/admin/dashboard/summary')).data

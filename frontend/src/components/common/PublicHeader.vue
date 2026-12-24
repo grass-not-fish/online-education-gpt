@@ -2,11 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useAuthStore } from '@/stores/authStore'
+import { useRouter } from 'vue-router'
 
 import AppLogo from './AppLogo.vue'
 import UserAvatar from './UserAvatar.vue'
 
 const authStore = useAuthStore()
+const router = useRouter()
 const viewportWidth = ref(typeof window === 'undefined' ? 1440 : window.innerWidth)
 
 const baseNavigation = [
@@ -22,11 +24,15 @@ const navigation = computed(() => {
   return [...baseNavigation.slice(0, 4), { label: '考试', to: '/exams' }, baseNavigation[4]]
 })
 const navigationMode = computed(() => (viewportWidth.value < 900 ? 'collapsed' : 'expanded'))
-const authTarget = computed(() => {
-  if (authStore.session?.role === 'admin') return '/admin'
-  return authStore.session ? '/user' : '/login'
-})
 const authLabel = computed(() => authStore.currentUser?.nickname ?? '登录')
+
+const logout = async () => {
+  try {
+    await authStore.logout()
+  } finally {
+    await router.replace('/login')
+  }
+}
 
 const updateViewport = () => {
   viewportWidth.value = window.innerWidth
@@ -70,15 +76,19 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateViewport))
           </nav>
         </details>
 
-        <RouterLink class="public-header__auth" :to="authTarget" data-auth-action>
-          <UserAvatar
-            v-if="authStore.session"
-            :avatar="authStore.currentUser?.avatar"
-            :label="authLabel"
-            size="small"
-          />
-          <span v-else class="public-header__guest-mark" aria-hidden="true">↗</span>
-          <span>{{ authLabel }}</span>
+        <div v-if="authStore.session" class="public-header__account" data-account-menu>
+          <div class="public-header__auth public-header__account-trigger" tabindex="0" aria-haspopup="true" data-auth-action>
+            <UserAvatar :avatar="authStore.currentUser?.avatar" :label="authLabel" size="small" />
+            <span>{{ authLabel }}</span>
+          </div>
+          <div class="public-header__account-menu">
+            <RouterLink v-if="authStore.session.role === 'user'" to="/user">用户中心</RouterLink>
+            <button type="button" @click="logout">退出</button>
+          </div>
+        </div>
+        <RouterLink v-else class="public-header__auth" to="/login" data-auth-action>
+          <span class="public-header__guest-mark" aria-hidden="true">↗</span>
+          <span>登录</span>
         </RouterLink>
       </div>
     </div>
@@ -166,6 +176,50 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateViewport))
   border-color: var(--zx-gold-500);
   color: var(--zx-navy-950);
   background: var(--zx-gold-500);
+}
+
+.public-header__account {
+  position: relative;
+}
+
+.public-header__account-trigger {
+  cursor: pointer;
+}
+
+.public-header__account-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: none;
+  min-width: 140px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--zx-navy-900);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+}
+
+.public-header__account:hover .public-header__account-menu,
+.public-header__account:has(.public-header__account-trigger:focus-visible) .public-header__account-menu,
+.public-header__account-menu:focus-within {
+  display: grid;
+}
+
+.public-header__account-menu a,
+.public-header__account-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.public-header__account-menu a:hover,
+.public-header__account-menu button:hover {
+  background: rgba(47, 125, 244, 0.2);
 }
 
 .public-header__guest-mark {

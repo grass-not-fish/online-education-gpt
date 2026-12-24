@@ -368,7 +368,7 @@ const goToChapters = async () => {
             <span>{{ course.chapters.length ? '保存首个章节后，课程类型已锁定' : '首个章节保存后将锁定此类型' }}</span>
           </div>
           <div class="field-heading">
-            <label for="chapter-title">章节名称</label><span>建议不超过 60 字</span>
+            <label for="chapter-title" class="required-field-label">章节名称</label><span>建议不超过 60 字</span>
           </div>
           <input
             id="chapter-title"
@@ -379,7 +379,7 @@ const goToChapters = async () => {
             placeholder="请输入章节名称"
             :disabled="actionPending"
           />
-          <label :for="course.type === 'article' ? undefined : 'chapter-content'">
+          <label class="required-field-label" :for="course.type === 'article' ? undefined : 'chapter-content'">
             {{ course.type === 'article' ? '图文内容' : '章节媒体' }}
           </label>
           <RichTextEditor v-if="course.type === 'article'" v-model="chapterContent" />

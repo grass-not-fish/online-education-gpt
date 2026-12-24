@@ -27,6 +27,7 @@ const submit = async () => {
 <template>
   <form class="reply-composer" @submit.prevent="submit">
     <label>
+      <span class="required-field-label">内容</span>
       <span class="sr-only">{{ props.placeholder }}</span>
       <textarea v-model="content" :placeholder="props.placeholder" rows="3" required></textarea>
     </label>

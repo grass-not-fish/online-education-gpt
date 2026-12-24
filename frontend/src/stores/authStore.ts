@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { setAccessToken } from '@/api/client'
 
 import * as authService from '@/services/authService'
 import type { UpdateUserProfileInput } from '@/services/authService'
@@ -41,6 +42,13 @@ export const useAuthStore = defineStore('auth', {
         this.currentUser = null
         this.initialized = true
       }
+    },
+    expireSession(): void {
+      setAccessToken(null)
+      this.session = null
+      this.currentUser = null
+      this.initialized = true
+      void authService.logout().catch(() => undefined)
     },
     async updateProfile(input: UpdateUserProfileInput): Promise<PublicUser> {
       if (!this.session) throw new Error('请先登录')

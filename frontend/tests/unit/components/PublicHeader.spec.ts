@@ -63,7 +63,10 @@ describe('PublicHeader', () => {
 
     expect(wrapper.text()).toContain('考试')
     expect(wrapper.text()).toContain('知序学员')
-    expect(wrapper.get('[data-auth-action]').attributes('href')).toBe('/user')
+    expect(wrapper.get('[data-account-menu] [data-auth-action]').text()).toContain('知序学员')
+    expect(wrapper.get('[data-account-menu] a').attributes('href')).toBe('/user')
+    expect(wrapper.get('[data-account-menu] button').text()).toBe('退出')
+    expect(wrapper.text()).not.toContain('learner@example.com')
   })
 
   it('renders the saved preset avatar theme for a signed-in learner', async () => {

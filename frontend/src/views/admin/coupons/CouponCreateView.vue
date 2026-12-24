@@ -14,6 +14,7 @@ import {
 import { listAllAdminCourses } from '@/services/courseService'
 import type { Course } from '@/types/course'
 import { parseMoneyInput } from '@/utils/money'
+import { endTimePickerLimits, startTimePickerLimits } from '@/utils/endTimePicker'
 import {
   fromShanghaiDateTimeLocal,
   toShanghaiDateTimeLocal,
@@ -45,6 +46,11 @@ const form = reactive({
   courseIds: [] as string[],
   totalQuantity: 100,
   enabled: false,
+})
+const startTimeLimits = startTimePickerLimits(() => form.startAt)
+const endTimeLimits = endTimePickerLimits(() => form.startAt, () => form.endAt)
+watch(() => form.startAt, (start) => {
+  if (start && form.endAt && form.endAt <= start) form.endAt = ''
 })
 watch(form, () => { if (!submitting.value) submitKey.value = null }, { deep: true })
 const timeErrors = reactive({ startAt: '', endAt: '' })
@@ -130,14 +136,17 @@ const submit = async () => {
     <p v-if="loading" class="form-state" role="status">正在读取优惠券…</p>
     <form v-else class="coupon-form" novalidate @submit.prevent="submit">
       <p v-if="isEditing && templateEnabled" class="readonly-note" role="status">当前优惠券已启用，请先停用后编辑。</p>
-      <label for="coupon-name">名称</label><input id="coupon-name" v-model="form.name" required maxlength="40" placeholder="例如：新学员立减券" :disabled="!editable || submitting" />
-      <label for="coupon-amount">固定抵扣金额（元）</label><input id="coupon-amount" v-model="form.amount" required inputmode="decimal" placeholder="20.00" :disabled="!editable || submitting" />
+      <label for="coupon-name" class="required-field-label">名称</label><input id="coupon-name" v-model="form.name" required maxlength="40" placeholder="例如：新学员立减券" :disabled="!editable || submitting" />
+      <label for="coupon-amount" class="required-field-label">固定抵扣金额（元）</label><input id="coupon-amount" v-model="form.amount" required inputmode="decimal" placeholder="20.00" :disabled="!editable || submitting" />
       <div class="field-grid">
         <div>
-          <label for="coupon-start">生效时间</label>
+          <label for="coupon-start" class="required-field-label">生效时间</label>
           <ElDatePicker
             id="coupon-start"
             v-model="form.startAt"
+            :disabled-date="startTimeLimits.disabledDate"
+            :disabled-hours="startTimeLimits.disabledHours"
+            :disabled-minutes="startTimeLimits.disabledMinutes"
             data-coupon-time
             type="datetime"
             format="YYYY-MM-DD HH:mm"
@@ -156,10 +165,14 @@ const submit = async () => {
           </p>
         </div>
         <div>
-          <label for="coupon-end">失效时间</label>
+          <label for="coupon-end" class="required-field-label">失效时间</label>
           <ElDatePicker
             id="coupon-end"
             v-model="form.endAt"
+            :default-value="form.startAt ? new Date(form.startAt) : undefined"
+            :disabled-date="endTimeLimits.disabledDate"
+            :disabled-hours="endTimeLimits.disabledHours"
+            :disabled-minutes="endTimeLimits.disabledMinutes"
             data-coupon-time
             type="datetime"
             format="YYYY-MM-DD HH:mm"
@@ -178,7 +191,7 @@ const submit = async () => {
           </p>
         </div>
       </div>
-      <fieldset :disabled="!editable || submitting"><legend>适用课程</legend><p v-if="!courses.length">暂无已发布课程，请先发布课程。</p><label v-for="course in courses" :key="course.id" class="course-option"><input v-model="form.courseIds" type="checkbox" :value="course.id" />{{ course.title }}</label></fieldset>
+      <fieldset :disabled="!editable || submitting"><legend class="required-field-label">适用课程</legend><p v-if="!courses.length">暂无已发布课程，请先发布课程。</p><label v-for="course in courses" :key="course.id" class="course-option"><input v-model="form.courseIds" type="checkbox" :value="course.id" />{{ course.title }}</label></fieldset>
       <div class="selected-courses" data-selected-courses>
         <strong>已选课程</strong>
         <span v-if="!selectedCourses.length">暂未选择</span>
@@ -186,7 +199,7 @@ const submit = async () => {
           <li v-for="course in selectedCourses" :key="course.id">{{ course.title }}</li>
         </ul>
       </div>
-      <label for="coupon-quantity">发放总量</label><input id="coupon-quantity" v-model.number="form.totalQuantity" required type="number" min="1" step="1" placeholder="例如：100" :disabled="!editable || submitting" />
+      <label for="coupon-quantity" class="required-field-label">发放总量</label><input id="coupon-quantity" v-model.number="form.totalQuantity" required type="number" min="1" step="1" placeholder="例如：100" :disabled="!editable || submitting" />
       <label v-if="!isEditing" class="toggle"><input v-model="form.enabled" data-enable-on-create type="checkbox" :disabled="submitting" />创建后立即启用</label>
       <p v-if="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
       <button data-save-coupon type="submit" :disabled="submitting || !courses.length || !editable">{{ submitting ? '正在保存…' : isEditing ? '保存优惠券' : '创建优惠券' }}</button>

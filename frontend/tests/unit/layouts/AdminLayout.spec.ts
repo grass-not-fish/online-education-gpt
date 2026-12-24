@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia } from 'pinia'
 
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
@@ -31,7 +32,7 @@ const mountLayout = async (path: string) => {
   await router.isReady()
   const wrapper = mount(AdminLayout, {
     global: {
-      plugins: [router],
+      plugins: [createPinia(), router],
       stubs: { RouterView: { template: '<div />' } },
     },
   })
@@ -68,5 +69,14 @@ describe('AdminLayout navigation', () => {
 
     expect(header.text()).toContain('屏蔽词')
     expect(header.text()).not.toContain('管理控制台')
+  })
+
+  it('shows only avatar, name and logout in the admin account area', async () => {
+    const wrapper = await mountLayout('/admin')
+    const account = wrapper.get('.admin-user')
+    expect(account.text()).toContain('管理员')
+    expect(account.get('button').text()).toBe('退出')
+    expect(account.text()).not.toContain('@')
+    expect(account.find('a').exists()).toBe(false)
   })
 })

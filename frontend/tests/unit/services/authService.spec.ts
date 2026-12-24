@@ -3,12 +3,14 @@ import { AxiosError, type AxiosAdapter } from 'axios'
 
 import { apiClient, setAccessToken } from '@/api/client'
 import { initializeAuth, login, logout, register } from '@/services/authService'
+import { stopIdleSession } from '@/services/sessionIdle'
 
 const user = { id: 'user-1', email: 'learner@example.com', nickname: '学员', avatarFileId: null, gender: 'undisclosed', role: 'user' }
 const originalAdapter = apiClient.defaults.adapter
 afterEach(() => {
   apiClient.defaults.adapter = originalAdapter
   setAccessToken(null)
+  stopIdleSession()
   localStorage.clear()
 })
 

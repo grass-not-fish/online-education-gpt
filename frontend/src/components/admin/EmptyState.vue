@@ -10,7 +10,6 @@ defineProps<{
 
 <template>
   <div class="empty-state" :class="{ 'is-compact': compact }" data-empty-state>
-    <span class="empty-state__mark" aria-hidden="true">·</span>
     <p>{{ title }}</p>
     <small v-if="description">{{ description }}</small>
     <RouterLink v-if="actionLabel && to" :to="to">{{ actionLabel }}</RouterLink>
@@ -32,20 +31,6 @@ defineProps<{
 .empty-state.is-compact {
   border: 0;
   border-radius: 0;
-}
-
-.empty-state__mark {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 10px;
-  place-items: center;
-  border: 1px solid #d9e2ed;
-  border-radius: 10px;
-  color: #2878ff;
-  background: #f5f8fc;
-  font-size: 26px;
-  line-height: 1;
 }
 
 p {

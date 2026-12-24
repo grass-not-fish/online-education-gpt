@@ -51,11 +51,11 @@ const submit = async () => {
     <p class="auth-card__lead">注册成功后，请使用新账号登录。</p>
 
     <form autocomplete="off" @submit.prevent="submit">
-      <label>昵称<input v-model="form.nickname" v-bind="inputSuggestionAttributes" name="nickname" placeholder="请输入昵称" required /></label>
-      <label>邮箱<input v-model="form.email" v-bind="inputSuggestionAttributes" name="email" type="email" placeholder="请输入邮箱" required /></label>
-      <label>密码<input v-model="form.password" v-bind="inputSuggestionAttributes" name="password" type="password" maxlength="8" placeholder="请输入 8 位字母与数字" required /></label>
+      <label><span class="required-field-label">昵称</span><input v-model="form.nickname" v-bind="inputSuggestionAttributes" name="nickname" placeholder="请输入昵称" required /></label>
+      <label><span class="required-field-label">邮箱</span><input v-model="form.email" v-bind="inputSuggestionAttributes" name="email" type="email" placeholder="请输入邮箱" required /></label>
+      <label><span class="required-field-label">密码</span><input v-model="form.password" v-bind="inputSuggestionAttributes" name="password" type="password" maxlength="8" placeholder="请输入 8 位字母与数字" required /></label>
       <p class="field-hint">固定 8 位，必须同时包含英文字母和数字</p>
-      <label>确认密码<input v-model="form.confirmPassword" v-bind="inputSuggestionAttributes" name="confirmPassword" type="password" maxlength="8" placeholder="请再次输入密码" required /></label>
+      <label><span class="required-field-label">确认密码</span><input v-model="form.confirmPassword" v-bind="inputSuggestionAttributes" name="confirmPassword" type="password" maxlength="8" placeholder="请再次输入密码" required /></label>
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="submitting">{{ submitting ? '注册中…' : '注册' }}</button>
     </form>

@@ -8,9 +8,14 @@ COPY src ./src
 COPY tests/fixtures/ids.ts ./tests/fixtures/ids.ts
 RUN DATABASE_URL=postgresql://education:placeholder@localhost:5432/online_education npm run prisma:generate && npm run build
 
+FROM node:26.15.1-bookworm-slim AS ffprobe
+RUN npm install --prefix /ffprobe --no-save --ignore-scripts --registry=https://registry.npmmirror.com @ffprobe-installer/linux-x64@5.2.0
+
 FROM node:26.15.1-bookworm-slim
 ENV NODE_ENV=production PORT=3000 UPLOAD_ROOT=/srv/uploadFiles
 WORKDIR /app
+COPY --from=ffprobe /ffprobe/node_modules/@ffprobe-installer/linux-x64/ffprobe /usr/local/bin/ffprobe
+RUN chmod +x /usr/local/bin/ffprobe
 COPY package.json package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
