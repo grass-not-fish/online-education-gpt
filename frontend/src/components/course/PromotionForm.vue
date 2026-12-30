@@ -7,6 +7,7 @@ import { toShanghaiDateTimeLocal } from '@/utils/time'
 
 const form = defineModel<{
     courseId: string
+    title: string
     price: string
     startAt: string
     endAt: string
@@ -54,6 +55,10 @@ const setStartTime = (value: unknown) => {
 
 <template>
   <form class="promotion-form" :class="{ 'is-drawer': drawer }" @submit.prevent="$emit('submit')">
+    <label>
+      <span class="required-field-label">活动名称</span>
+      <input v-model.trim="form.title" required maxlength="100" placeholder="请输入活动名称" />
+    </label>
     <label>
       <span class="required-field-label">课程</span>
       <select v-model="form.courseId" :disabled="isEditing" required>

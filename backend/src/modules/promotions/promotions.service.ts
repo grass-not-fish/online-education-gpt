@@ -166,6 +166,7 @@ export class PromotionsService {
     }
     return {
       courseId: input.courseId,
+      title: input.title.trim(),
       type: input.type === 'group-buy' ? ('group_buy' as const) : ('seckill' as const),
       price: BigInt(input.price),
       startAt,
@@ -198,7 +199,6 @@ export class PromotionsService {
       lifecycle: activityState(promotion, now),
       ...(shaped.course
         ? {
-            title: shaped.course.title,
             course: { ...shaped.course, originalPrice: Number(shaped.course.originalPrice) },
           }
         : {}),

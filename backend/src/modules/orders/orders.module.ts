@@ -8,6 +8,7 @@ import {
 import { AuthModule } from '../auth/auth.module';
 import { CouponsModule } from '../coupons/coupons.module';
 import { EntitlementsModule } from '../learning/entitlements.module';
+import { AdminOrdersController } from './admin-orders.controller';
 import { OrdersController } from './orders.controller';
 import { OrdersRepository } from './orders.repository';
 import { ORDER_CLOCK, OrdersService } from './orders.service';
@@ -16,7 +17,7 @@ import { PromotionPricingRepository } from './promotion-pricing.repository';
 
 @Module({
   imports: [AuthModule, CouponsModule, EntitlementsModule, IdempotencyModule],
-  controllers: [OrdersController],
+  controllers: [OrdersController, AdminOrdersController],
   providers: [
     OrdersRepository,
     OrdersService,

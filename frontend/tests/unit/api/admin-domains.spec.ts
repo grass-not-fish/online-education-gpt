@@ -24,8 +24,8 @@ it('sends promotion version on edit', async () => {
     targetSize: 2, startAt: '2027-01-01T00:00:00Z', endAt: '2027-01-02T00:00:00Z' })
   await updatePromotion('p1', { type: 'group-buy', title: '拼团', price: 100,
     targetSize: 2, startAt: '2027-01-01T00:00:00Z', endAt: '2027-01-02T00:00:00Z' })
-  expect(calls[0]?.url).toBe('/admin/promotions')
-  expect(calls[1]).toMatchObject({ url: '/admin/promotions/p1', body: { version: 2, courseId: 'c1' } })
+  expect(calls[0]).toMatchObject({ url: '/admin/promotions', body: { title: '拼团' } })
+  expect(calls[1]).toMatchObject({ url: '/admin/promotions/p1', body: { version: 2, courseId: 'c1', title: '拼团' } })
 })
 
 it('sends coupon version through If-Match', async () => {

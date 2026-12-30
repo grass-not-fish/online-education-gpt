@@ -162,6 +162,7 @@ export async function demoSeed(
       data: {
         id: demoIds.groupPromotion,
         courseId: demoIds.groupCourse,
+        title: '双人拼团',
         type: 'group_buy',
         price: 2500n,
         startAt: before,
@@ -174,6 +175,7 @@ export async function demoSeed(
       data: {
         id: demoIds.seckillPromotion,
         courseId: demoIds.seckillCourse,
+        title: '限时秒杀',
         type: 'seckill',
         price: 2000n,
         startAt: before,

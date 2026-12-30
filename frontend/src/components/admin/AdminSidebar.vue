@@ -6,6 +6,7 @@ const route = useRoute()
 const navigation = [
   { label: '工作台', to: '/admin', mark: '序' },
   { label: '课程管理', to: '/admin/courses', mark: '课' },
+  { label: '订单管理', to: '/admin/orders', mark: '单' },
   { label: '拼团管理', to: '/admin/group-buys', mark: '团' },
   { label: '秒杀管理', to: '/admin/seckills', mark: '秒' },
   { label: '题库管理', to: '/admin/questions', mark: '题' },

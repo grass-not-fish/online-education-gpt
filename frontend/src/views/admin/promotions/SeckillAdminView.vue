@@ -3,5 +3,5 @@ import PromotionAdminPanel from '@/components/course/PromotionAdminPanel.vue'
 </script>
 
 <template>
-  <PromotionAdminPanel type="seckill" page="list" />
+  <PromotionAdminPanel type="seckill" />
 </template>

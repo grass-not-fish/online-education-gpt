@@ -27,6 +27,7 @@ describe('AdminSidebar', () => {
     expect(labels).toEqual([
       '工作台',
       '课程管理',
+      '订单管理',
       '拼团管理',
       '秒杀管理',
       '题库管理',

@@ -102,11 +102,7 @@ describe('admin direct routes', () => {
     '/admin/courses/create',
     '/admin/courses/course-typescript',
     '/admin/group-buys',
-    '/admin/group-buys/create',
-    '/admin/group-buys/promotion-group-typescript/edit',
     '/admin/seckills',
-    '/admin/seckills/create',
-    '/admin/seckills/promotion-seckill-typescript/edit',
     '/admin/questions',
     '/admin/questions/create',
     '/admin/exams',
@@ -130,5 +126,13 @@ describe('admin direct routes', () => {
 
     expect(router.currentRoute.value.matched.length).toBeGreaterThan(1)
     expect(wrapper.find('.placeholder-page').exists()).toBe(false)
+  })
+
+  it('does not register standalone promotion form routes', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    expect(router.hasRoute('admin-group-buy-edit')).toBe(false)
+    expect(router.hasRoute('admin-seckill-edit')).toBe(false)
+    expect(router.hasRoute('admin-group-buy-create')).toBe(false)
+    expect(router.hasRoute('admin-seckill-create')).toBe(false)
   })
 })

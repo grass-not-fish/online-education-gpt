@@ -23,9 +23,11 @@ withDefaults(
 <style scoped lang="scss">
 .app-logo {
   display: inline-flex;
+  justify-self: start;
   gap: 11px;
   align-items: center;
   min-width: max-content;
+  width: max-content;
 }
 
 .app-logo__mark {

@@ -1,9 +1,25 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsISO8601, IsOptional, IsPositive, IsUUID, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsOptional,
+  IsPositive,
+  IsUUID,
+  IsString,
+  Matches,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class PromotionInputDto {
   @IsUUID()
   courseId!: string;
+
+  @IsString()
+  @Matches(/\S/, { message: '活动名称不能为空' })
+  @MaxLength(100)
+  title!: string;
 
   @IsIn(['group-buy', 'seckill'])
   type!: 'group-buy' | 'seckill';

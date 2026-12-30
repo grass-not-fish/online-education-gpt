@@ -15,8 +15,7 @@ export class AdminDashboardService {
       localToday.getUTCDate() - 15,
     ) - shanghaiOffsetMs;
     const end = start + 15 * dayMs;
-    const [previousUsers, users, orders] = await Promise.all([
-      this.prisma.user.count({ where: { role: 'user', createdAt: { lt: new Date(start) } } }),
+    const [users, orders] = await Promise.all([
       this.prisma.user.findMany({
         where: { role: 'user', createdAt: { gte: new Date(start), lt: new Date(end) } },
         select: { createdAt: true },
@@ -48,8 +47,7 @@ export class AdminDashboardService {
         day.orderAmountCents += Number(order.payableAmount);
       }
     }
-    let total = previousUsers;
-    return days.map((day) => ({ ...day, userCount: (total += day.userCount) }));
+    return days;
   }
 
   async summary(now = new Date()) {
@@ -60,11 +58,11 @@ export class AdminDashboardService {
     const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
     const [
       todayOrders,
+      todayRefundedOrderCount,
       users,
       publishedCourses,
       activeGroupBuys,
       activeSeckills,
-      publishedExams,
       enabledCoupons,
     ] = await Promise.all([
       this.prisma.order.aggregate({
@@ -72,21 +70,21 @@ export class AdminDashboardService {
         _count: { _all: true },
         _sum: { payableAmount: true },
       }),
+      this.prisma.order.count({ where: { status: 'refunded', refundedAt: { gte: todayStart, lt: tomorrowStart } } }),
       this.prisma.user.count({ where: { role: 'user' } }),
       this.prisma.course.count({ where: { status: 'published' } }),
       this.prisma.promotion.count({ where: { type: 'group_buy', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } }),
       this.prisma.promotion.count({ where: { type: 'seckill', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } }),
-      this.prisma.exam.count({ where: { status: 'published' } }),
       this.prisma.couponTemplate.count({ where: { enabled: true } }),
     ]);
     return {
       todayOrderCount: todayOrders._count._all,
       todayOrderAmountCents: Number(todayOrders._sum.payableAmount ?? 0),
+      todayRefundedOrderCount,
       users,
       publishedCourses,
       activeGroupBuys,
       activeSeckills,
-      publishedExams,
       enabledCoupons,
     };
   }

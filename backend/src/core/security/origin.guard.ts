@@ -18,7 +18,15 @@ export class OriginGuard implements CanActivate {
     const origin = request.headers.origin;
     const referer = request.headers.referer;
     const requestOrigin = origin ?? (referer ? new URL(referer).origin : undefined);
-    if (!this.options.corsOrigin || requestOrigin !== new URL(this.options.corsOrigin).origin) {
+    const allowed = this.options.corsOrigin ? new URL(this.options.corsOrigin) : null;
+    const actual = requestOrigin ? new URL(requestOrigin) : null;
+    const localAlias =
+      this.options.nodeEnvironment !== 'production' &&
+      allowed?.protocol === actual?.protocol &&
+      allowed?.port === actual?.port &&
+      ((allowed?.hostname === 'localhost' && actual?.hostname === '127.0.0.1') ||
+        (allowed?.hostname === '127.0.0.1' && actual?.hostname === 'localhost'));
+    if (!allowed || !actual || (actual.origin !== allowed.origin && !localAlias)) {
       throw new ForbiddenException({ code: 'INVALID_ORIGIN', message: '请求来源无效' });
     }
     return true;

@@ -22,8 +22,8 @@ describe('application shell', () => {
         data: config.url === '/auth/refresh' ? { accessToken: 'token', user }
           : config.url === '/me' ? user
             : config.url === '/admin/dashboard/trends' ? []
-            : config.url === '/admin/dashboard/summary' ? { todayOrderCount: 0, todayOrderAmountCents: 0,
-              users: 0, publishedCourses: 0, activeGroupBuys: 0, activeSeckills: 0, publishedExams: 0, enabledCoupons: 0 }
+            : config.url === '/admin/dashboard/summary' ? { todayOrderCount: 0, todayOrderAmountCents: 0, todayRefundedOrderCount: 0,
+              users: 0, publishedCourses: 0, activeGroupBuys: 0, activeSeckills: 0, enabledCoupons: 0 }
               : { items: [], total: 0 } }
     }) satisfies AxiosAdapter
     const router = createZhixuRouter()

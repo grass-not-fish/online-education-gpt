@@ -458,6 +458,37 @@ describe('local upload storage', () => {
     ).resolves.toMatchObject({ status: 'pending' });
   });
 
+  it('returns a saved pending record while Redis enqueue is still waiting', async () => {
+    const repository = new MemoryRepository();
+    const storage = new LocalFileStorage(root);
+    const enqueueInspection = jest.fn(() => new Promise<void>(() => undefined));
+    const service = new UploadsService(
+      repository as unknown as UploadsRepository,
+      storage,
+      new FileInspector(),
+      { enqueueInspection },
+      { enqueueCleanup: jest.fn() },
+    );
+
+    const upload = service.uploadMedia(
+      { id: '550e8400-e29b-41d4-a716-446655440010', role: 'admin' },
+      Readable.from(Buffer.from('ID3-media')),
+      'lesson.mp3',
+    );
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await expect(Promise.race([
+        upload,
+        new Promise<never>((_resolve, reject) => {
+          timeout = setTimeout(() => reject(new Error('upload response waited for Redis')), 1000);
+        }),
+      ])).resolves.toMatchObject({ status: 'pending' });
+      expect(enqueueInspection).toHaveBeenCalledTimes(1);
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  });
+
   it('rejects a truncated multipart stream before persistence', async () => {
     const repository = new MemoryRepository();
     const storage = new LocalFileStorage(root);

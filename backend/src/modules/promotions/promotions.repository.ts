@@ -28,6 +28,7 @@ export class PromotionsRepository {
     transaction: TransactionClient,
     input: {
       courseId: string;
+      title: string;
       type: 'group_buy' | 'seckill';
       price: bigint;
       startAt: Date;
@@ -39,6 +40,7 @@ export class PromotionsRepository {
     return transaction.promotion.create({
       data: {
         courseId: input.courseId,
+        title: input.title,
         type: input.type,
         price: input.price,
         startAt: input.startAt,
@@ -104,11 +106,19 @@ export class PromotionsRepository {
     transaction: TransactionClient,
     id: string,
     version: number,
-    input: { price: bigint; startAt: Date; endAt: Date; targetSize?: number; totalStock?: number },
+    input: {
+      title: string;
+      price: bigint;
+      startAt: Date;
+      endAt: Date;
+      targetSize?: number;
+      totalStock?: number;
+    },
   ) {
     const result = await transaction.promotion.updateMany({
       where: { id, version },
       data: {
+        title: input.title,
         price: input.price,
         startAt: input.startAt,
         endAt: input.endAt,

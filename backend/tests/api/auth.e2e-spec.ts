@@ -238,6 +238,17 @@ describe('authentication API', () => {
     expect(wrongBody.message).toBe(unknownBody.message);
   });
 
+  it('accepts the local loopback alias for refresh while rejecting other origins', async () => {
+    await request(app.getHttpServer())
+      .post('/api/auth/refresh')
+      .set('Origin', 'http://127.0.0.1:5173')
+      .expect(401);
+    await request(app.getHttpServer())
+      .post('/api/auth/refresh')
+      .set('Origin', 'http://untrusted.example:5173')
+      .expect(403);
+  });
+
   it('rotates refresh tokens and revokes the family when an old token is reused', async () => {
     const login = await request(app.getHttpServer())
       .post('/api/auth/login')

@@ -17,6 +17,6 @@ export const uploadAdminImageRequest = async (file: File): Promise<string> => {
 export const uploadAdminMediaRequest = async (file: File): Promise<string> => {
   const form = new FormData()
   form.append('file', file)
-  const { data } = await apiClient.post<{ id: string }>('/admin/uploads/media', form)
+  const { data } = await apiClient.post<{ id: string }>('/admin/uploads/media', form, { timeout: 0 })
   return data.id
 }

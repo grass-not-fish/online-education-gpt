@@ -17,6 +17,8 @@ const summaries = ref<SummaryItem[]>([])
 const trends = ref<AdminDashboardTrendDay[]>([])
 const hoveredUser = ref<number | null>(null)
 const hoveredOrders = ref<number | null>(null)
+const userTooltipTop = ref(0)
+const orderTooltipTop = ref(0)
 const maxUsers = computed(() => Math.max(1, ...trends.value.map((day) => day.userCount)))
 const maxOrders = computed(() => Math.max(1, ...trends.value.map((day) => day.orderCount)))
 const maxAmount = computed(() => Math.max(1, ...trends.value.map((day) => day.orderAmountCents)))
@@ -24,6 +26,12 @@ const linePoints = computed(() => trends.value.map((day, index) =>
   `${32 + index * 66.86},${204 - (day.userCount / maxUsers.value) * 178}`).join(' '))
 const shortDate = (date: string) => date.slice(5).replace('-', '/')
 const yuan = (cents: number) => (cents / 100).toFixed(2)
+const tooltipTop = (event: MouseEvent) => {
+  const chart = (event.currentTarget as Element).closest('.chart-inner')
+  if (!chart) return 0
+  const bounds = chart.getBoundingClientRect()
+  return Math.max(36, Math.min(bounds.height || 215, event.clientY - bounds.top))
+}
 
 const load = async () => {
   loading.value = true
@@ -35,12 +43,12 @@ const load = async () => {
     summaries.value = [
       { domain: 'today-orders', label: '今日订单数量', count: String(counts.todayOrderCount), mark: '单' },
       { domain: 'today-amount', label: '今日订单金额', count: `¥${yuan(counts.todayOrderAmountCents)}`, mark: '元' },
-      { domain: 'users', label: '用户', count: String(counts.users), mark: '人' },
+      { domain: 'today-refunds', label: '今日退款订单数量', count: String(counts.todayRefundedOrderCount), mark: '单' },
       { domain: 'courses', label: '已发布课程', count: String(counts.publishedCourses), mark: '课' },
       { domain: 'group-buys', label: '进行中拼团', count: String(counts.activeGroupBuys), mark: '团' },
       { domain: 'seckills', label: '进行中秒杀', count: String(counts.activeSeckills), mark: '秒' },
-      { domain: 'exams', label: '已发布考试', count: String(counts.publishedExams), mark: '考' },
       { domain: 'coupons', label: '已启用优惠券', count: String(counts.enabledCoupons), mark: '券' },
+      { domain: 'users', label: '用户', count: String(counts.users), mark: '人' },
     ]
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '工作台数据读取失败'
@@ -87,28 +95,6 @@ onMounted(() => {
       </div>
 
       <div class="dashboard-charts">
-        <article class="chart-card" data-chart="users">
-          <div class="chart-heading">
-            <div><p>用户统计</p><h2>近 15 日用户数量（不含今日）</h2></div>
-            <span>每日累计普通用户数 · 最高 {{ maxUsers }} 人</span>
-          </div>
-          <div v-if="trends.length" class="chart-scroll">
-            <div class="chart-inner">
-              <svg class="user-chart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="近 15 日每日累计普通用户数折线图">
-                <line v-for="y in [26, 115, 204]" :key="y" x1="32" :y1="y" x2="968" :y2="y" class="chart-gridline" />
-                <polyline :points="linePoints" fill="none" stroke="#2878ff" stroke-width="3" vector-effect="non-scaling-stroke" />
-                <g v-for="(day, index) in trends" :key="day.date" tabindex="0" :aria-label="`${day.date}：${day.userCount} 人`" @mouseenter="hoveredUser = index" @mouseleave="hoveredUser = null" @focus="hoveredUser = index" @blur="hoveredUser = null">
-                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="4" fill="#2878ff" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" />
-                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="16" fill="transparent" />
-                </g>
-              </svg>
-              <div v-if="hoveredUser !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.2 + hoveredUser * 6.686))}%` }">{{ trends[hoveredUser]?.date }}：{{ trends[hoveredUser]?.userCount }} 人</div>
-              <div class="chart-dates"><span v-for="day in trends" :key="day.date">{{ shortDate(day.date) }}</span></div>
-            </div>
-          </div>
-          <p v-else class="chart-empty">暂无趋势数据</p>
-        </article>
-
         <article class="chart-card" data-chart="orders">
           <div class="chart-heading">
             <div><p>订单统计</p><h2>近 15 日订单数量与金额（不含今日）</h2></div>
@@ -117,14 +103,37 @@ onMounted(() => {
           <div class="chart-legend"><span><i class="legend-orders"></i>订单数量（单，最高 {{ maxOrders }}）</span><span><i class="legend-amount"></i>实付金额（元，最高 {{ yuan(maxAmount) }}）</span></div>
           <div v-if="trends.length" class="chart-scroll">
             <div class="chart-inner order-chart">
-              <div v-for="(day, index) in trends" :key="day.date" class="bar-day" tabindex="0" @mouseenter="hoveredOrders = index" @mouseleave="hoveredOrders = null" @focus="hoveredOrders = index" @blur="hoveredOrders = null">
+              <div v-for="(day, index) in trends" :key="day.date" class="bar-day" tabindex="0" @mouseenter="hoveredOrders = index; orderTooltipTop = 100" @mousemove="orderTooltipTop = tooltipTop($event)" @mouseleave="hoveredOrders = null" @focus="hoveredOrders = index; orderTooltipTop = 100" @blur="hoveredOrders = null">
                 <div class="bar-pair">
                   <span class="bar bar--orders" :style="{ height: `${day.orderCount / maxOrders * 100}%` }"></span>
                   <span class="bar bar--amount" :style="{ height: `${day.orderAmountCents / maxAmount * 100}%` }"></span>
                 </div>
                 <small>{{ shortDate(day.date) }}</small>
               </div>
-              <div v-if="hoveredOrders !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.33 + hoveredOrders * 6.667))}%` }">{{ trends[hoveredOrders]?.date }}：{{ trends[hoveredOrders]?.orderCount }} 单 · ¥{{ yuan(trends[hoveredOrders]?.orderAmountCents ?? 0) }}</div>
+              <div v-if="hoveredOrders !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.33 + hoveredOrders * 6.667))}%`, top: `${orderTooltipTop}px` }">{{ trends[hoveredOrders]?.date }}：{{ trends[hoveredOrders]?.orderCount }} 单 · ¥{{ yuan(trends[hoveredOrders]?.orderAmountCents ?? 0) }}</div>
+            </div>
+          </div>
+          <p v-else class="chart-empty">暂无趋势数据</p>
+        </article>
+
+        <article class="chart-card" data-chart="users">
+          <div class="chart-heading">
+            <div><p>用户统计</p><h2>近 15 日每日新增用户数量（不含今日）</h2></div>
+            <span>每日新增普通用户数</span>
+          </div>
+          <div v-if="trends.length" class="chart-scroll">
+            <div class="chart-inner">
+              <svg class="user-chart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="近 15 日每日新增普通用户数折线图">
+                <line v-for="y in [26, 115, 204]" :key="y" x1="32" :y1="y" x2="968" :y2="y" class="chart-gridline" />
+                <polyline :points="linePoints" fill="none" stroke="#2878ff" stroke-width="3" vector-effect="non-scaling-stroke" />
+                <g v-for="(day, index) in trends" :key="day.date" tabindex="0" :aria-label="`${day.date}：新增 ${day.userCount} 人`" @mouseenter="hoveredUser = index; userTooltipTop = 204 - day.userCount / maxUsers * 178" @mousemove="userTooltipTop = tooltipTop($event)" @mouseleave="hoveredUser = null" @focus="hoveredUser = index; userTooltipTop = 204 - day.userCount / maxUsers * 178" @blur="hoveredUser = null">
+                  <rect :x="index * 66.86" y="0" width="66.86" height="220" fill="transparent" />
+                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="4" fill="#2878ff" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" />
+                  <circle :cx="32 + index * 66.86" :cy="204 - day.userCount / maxUsers * 178" r="16" fill="transparent" />
+                </g>
+              </svg>
+              <div v-if="hoveredUser !== null" class="chart-tooltip" :style="{ left: `${Math.min(85, Math.max(15, 3.2 + hoveredUser * 6.686))}%`, top: `${userTooltipTop}px` }">{{ trends[hoveredUser]?.date }}：新增 {{ trends[hoveredUser]?.userCount }} 人</div>
+              <div class="chart-dates"><span v-for="day in trends" :key="day.date">{{ shortDate(day.date) }}</span></div>
             </div>
           </div>
           <p v-else class="chart-empty">暂无趋势数据</p>
@@ -155,8 +164,10 @@ onMounted(() => {
 .chart-heading > span { color: #8190a4; font-size: 12px; }
 .chart-scroll { margin-top: 20px; }
 .chart-inner { position: relative; min-width: 0; }
-.chart-tooltip { position: absolute; z-index: 2; top: 0; width: max-content; max-width: 190px; padding: 7px 10px; border-radius: 7px; color: #fff; background: #142844; box-shadow: 0 5px 15px rgba(20, 40, 68, .2); font-size: 12px; pointer-events: none; transform: translateX(-50%); }
+.chart-tooltip { position: absolute; z-index: 2; width: max-content; max-width: 190px; padding: 7px 10px; border-radius: 7px; color: #fff; background: #142844; box-shadow: 0 5px 15px rgba(20, 40, 68, .2); font-size: 12px; pointer-events: none; transform: translate(-50%, -100%); }
 .user-chart { display: block; width: 100%; height: 220px; overflow: visible; }
+.user-chart g:focus { outline: none; }
+.user-chart g:focus-visible circle:last-child { stroke: #164f9a; stroke-width: 2; }
 .chart-gridline { stroke: #e9eef5; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .chart-dates { display: grid; grid-template-columns: repeat(15, 1fr); margin: 5px 0 0; color: #8190a4; font-size: 11px; text-align: center; }
 .chart-legend { display: flex; gap: 20px; margin-top: 16px; color: #52637a; font-size: 12px; }

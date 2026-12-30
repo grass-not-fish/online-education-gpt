@@ -2,7 +2,53 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../core/database/prisma.service';
 import type { TransactionClient, TransactionWork } from '../../core/database/transaction.types';
+import type { Prisma } from '../../generated/prisma/client';
 import type { OrderStatus, PurchaseKind } from '../../generated/prisma/enums';
+import type { AdminOrderTimeRange } from './dto/admin-order-query.dto';
+
+const adminOrderRelations = {
+  course: { select: { id: true, title: true } },
+  user: { select: { id: true, nickname: true, email: true } },
+  promotion: { select: { id: true, title: true } },
+  coupon: { select: { id: true, template: { select: { name: true } } } },
+} as const;
+
+export interface AdminOrderFilters {
+  courseName?: string;
+  username?: string;
+  status?: OrderStatus;
+  timeRange?: AdminOrderTimeRange;
+  page: number;
+  pageSize: number;
+}
+
+export function adminOrderWhere(filters: AdminOrderFilters, now: Date): Prisma.OrderWhereInput {
+  const courseName = filters.courseName?.trim();
+  const username = filters.username?.trim();
+  const days = filters.timeRange === 'week' ? 7 : filters.timeRange === 'fifteen_days' ? 15 : 30;
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  return {
+    ...(courseName
+      ? { course: { is: { title: { contains: courseName, mode: 'insensitive' } } } }
+      : {}),
+    ...(username
+      ? {
+          user: {
+            is: {
+              OR: [
+                { nickname: { contains: username, mode: 'insensitive' } },
+                { email: { contains: username, mode: 'insensitive' } },
+              ],
+            },
+          },
+        }
+      : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.timeRange
+      ? { createdAt: filters.timeRange === 'older' ? { lt: cutoff } : { gte: cutoff, lte: now } }
+      : {}),
+  };
+}
 
 export interface CreateStoredOrder {
   id: string;
@@ -112,6 +158,34 @@ export class OrdersRepository {
       this.prisma.order.count({ where }),
     ]);
     return { items, total };
+  }
+
+  async listAdminOrders(filters: AdminOrderFilters, now: Date) {
+    const where = adminOrderWhere(filters, now);
+    const [items, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        skip: (filters.page - 1) * filters.pageSize,
+        take: filters.pageSize,
+        include: adminOrderRelations,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+    return { items, total };
+  }
+
+  adminOrderDetail(id: string) {
+    return this.prisma.order.findUnique({
+      where: { id },
+      include: {
+        ...adminOrderRelations,
+        events: {
+          select: { id: true, fromStatus: true, toStatus: true, reason: true, createdAt: true },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        },
+      },
+    });
   }
 
   findOrder(transaction: TransactionClient, id: string) {

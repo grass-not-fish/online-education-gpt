@@ -3,5 +3,5 @@ import PromotionAdminPanel from '@/components/course/PromotionAdminPanel.vue'
 </script>
 
 <template>
-  <PromotionAdminPanel type="group-buy" page="list" />
+  <PromotionAdminPanel type="group-buy" />
 </template>

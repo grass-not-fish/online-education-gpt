@@ -12,8 +12,8 @@ import CouponCreateView from '@/views/admin/coupons/CouponCreateView.vue'
 import CouponListAdminView from '@/views/admin/coupons/CouponListAdminView.vue'
 import CourseListAdminView from '@/views/admin/courses/CourseListAdminView.vue'
 import CourseWorkspaceView from '@/views/admin/courses/CourseWorkspaceView.vue'
+import AdminOrdersView from '@/views/admin/orders/AdminOrdersView.vue'
 import GroupBuyAdminView from '@/views/admin/promotions/GroupBuyAdminView.vue'
-import PromotionFormView from '@/views/admin/promotions/PromotionFormView.vue'
 import SeckillAdminView from '@/views/admin/promotions/SeckillAdminView.vue'
 import ExamCreateView from '@/views/admin/exams/ExamCreateView.vue'
 import ExamDetailAdminView from '@/views/admin/exams/ExamDetailAdminView.vue'
@@ -119,12 +119,9 @@ const adminRoutes: RouteRecordRaw[] = [
     component: CourseWorkspaceView,
     meta: { title: '课程详情' },
   },
+  { path: 'orders', name: 'admin-orders', component: AdminOrdersView, meta: { title: '订单管理' } },
   { path: 'group-buys', name: 'admin-group-buys', component: GroupBuyAdminView, meta: { title: '拼团列表' } },
-  { path: 'group-buys/create', name: 'admin-group-buy-create', component: PromotionFormView, props: { type: 'group-buy' }, meta: { title: '创建拼团活动' } },
-  { path: 'group-buys/:id/edit', name: 'admin-group-buy-edit', component: PromotionFormView, props: { type: 'group-buy' }, meta: { title: '编辑拼团活动' } },
   { path: 'seckills', name: 'admin-seckills', component: SeckillAdminView, meta: { title: '秒杀列表' } },
-  { path: 'seckills/create', name: 'admin-seckill-create', component: PromotionFormView, props: { type: 'seckill' }, meta: { title: '创建秒杀活动' } },
-  { path: 'seckills/:id/edit', name: 'admin-seckill-edit', component: PromotionFormView, props: { type: 'seckill' }, meta: { title: '编辑秒杀活动' } },
   { path: 'questions', name: 'admin-questions', component: QuestionListView, meta: { title: '题库' } },
   { path: 'questions/create', name: 'admin-question-create', component: QuestionCreateView, meta: { title: '创建题目' } },
   { path: 'questions/:id/edit', name: 'admin-question-edit', component: QuestionCreateView, meta: { title: '编辑题目' } },

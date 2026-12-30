@@ -156,7 +156,9 @@ export class UploadsService {
         status: 'pending',
       }),
     );
-    await Promise.resolve(this.mediaQueue.enqueueInspection(record.id)).catch(() => undefined);
+    void Promise.resolve()
+      .then(() => this.mediaQueue.enqueueInspection(record.id))
+      .catch(() => undefined);
     return record;
   }
 

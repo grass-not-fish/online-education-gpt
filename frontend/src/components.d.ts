@@ -24,6 +24,7 @@ declare module 'vue' {
     CourseCard: typeof import('./components/common/CourseCard.vue')['default']
     CourseEditor: typeof import('./components/course/CourseEditor.vue')['default']
     ElDatePicker: typeof import('element-plus/es')['ElDatePicker']
+    ElDialog: typeof import('element-plus/es')['ElDialog']
     ElDrawer: typeof import('element-plus/es')['ElDrawer']
     EmptyState: typeof import('./components/admin/EmptyState.vue')['default']
     GroupRoster: typeof import('./components/course/GroupRoster.vue')['default']

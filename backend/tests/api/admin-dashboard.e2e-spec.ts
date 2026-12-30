@@ -16,11 +16,11 @@ describe('admin dashboard API', () => {
   const summary = {
     todayOrderCount: 2,
     todayOrderAmountCents: 1500,
+    todayRefundedOrderCount: 3,
     users: 2,
     publishedCourses: 1,
     activeGroupBuys: 4,
     activeSeckills: 5,
-    publishedExams: 2,
     enabledCoupons: 3,
   };
   const trends = [{ date: '2026-12-21', userCount: 2, orderCount: 1, orderAmountCents: 500 }];
@@ -75,9 +75,8 @@ describe('admin dashboard API', () => {
   });
 });
 
-it('fills 15 Shanghai days and aggregates users and paid orders', async () => {
+it('fills 15 Shanghai days with daily new users and paid orders', async () => {
   const user = {
-    count: jest.fn().mockResolvedValue(4),
     findMany: jest.fn().mockResolvedValue([
       { createdAt: new Date('2026-12-05T16:00:00.000Z') },
       { createdAt: new Date('2026-12-20T15:59:59.000Z') },
@@ -90,9 +89,9 @@ it('fills 15 Shanghai days and aggregates users and paid orders', async () => {
   const dashboard = new AdminDashboardService({ user, order } as never);
   const days = await dashboard.trends(new Date('2026-12-21T08:00:00.000Z'));
   expect(days).toHaveLength(15);
-  expect(days[0]).toEqual({ date: '2026-12-06', userCount: 5, orderCount: 2, orderAmountCents: 1500 });
-  expect(days[1]).toEqual({ date: '2026-12-07', userCount: 5, orderCount: 0, orderAmountCents: 0 });
-  expect(days[14]).toEqual({ date: '2026-12-20', userCount: 6, orderCount: 0, orderAmountCents: 0 });
+  expect(days[0]).toEqual({ date: '2026-12-06', userCount: 1, orderCount: 2, orderAmountCents: 1500 });
+  expect(days[1]).toEqual({ date: '2026-12-07', userCount: 0, orderCount: 0, orderAmountCents: 0 });
+  expect(days[14]).toEqual({ date: '2026-12-20', userCount: 1, orderCount: 0, orderAmountCents: 0 });
   expect(order.findMany).toHaveBeenCalledWith({
     where: { paidAt: {
       gte: new Date('2026-12-05T16:00:00.000Z'), lt: new Date('2026-12-20T16:00:00.000Z'),
@@ -103,37 +102,40 @@ it('fills 15 Shanghai days and aggregates users and paid orders', async () => {
 
 it('counts each database domain and published subset without reading rows', async () => {
   const user = { count: jest.fn().mockResolvedValue(2) };
-  const order = { aggregate: jest.fn().mockResolvedValue({ _count: { _all: 2 }, _sum: { payableAmount: 1500n } }) };
+  const order = {
+    aggregate: jest.fn().mockResolvedValue({ _count: { _all: 2 }, _sum: { payableAmount: 1500n } }),
+    count: jest.fn().mockResolvedValue(3),
+  };
   const course = { count: jest.fn().mockResolvedValue(1) };
   const promotion = { count: jest.fn().mockResolvedValueOnce(4).mockResolvedValueOnce(5) };
-  const exam = { count: jest.fn().mockResolvedValue(2) };
   const couponTemplate = { count: jest.fn().mockResolvedValue(3) };
   const dashboard = new AdminDashboardService({
     user,
     order,
     course,
     promotion,
-    exam,
     couponTemplate,
   } as never);
   const now = new Date('2026-12-21T08:00:00.000Z');
   await expect(dashboard.summary(now)).resolves.toEqual({
     todayOrderCount: 2,
     todayOrderAmountCents: 1500,
+    todayRefundedOrderCount: 3,
     users: 2,
     publishedCourses: 1,
     activeGroupBuys: 4,
     activeSeckills: 5,
-    publishedExams: 2,
     enabledCoupons: 3,
   });
   expect(order.aggregate).toHaveBeenCalledWith({ where: { status: { in: ['paid', 'pending_group'] }, paidAt: {
     gte: new Date('2026-12-20T16:00:00.000Z'), lt: new Date('2026-12-21T16:00:00.000Z'),
   } }, _count: { _all: true }, _sum: { payableAmount: true } });
+  expect(order.count).toHaveBeenCalledWith({ where: { status: 'refunded', refundedAt: {
+    gte: new Date('2026-12-20T16:00:00.000Z'), lt: new Date('2026-12-21T16:00:00.000Z'),
+  } } });
   expect(user.count).toHaveBeenCalledWith({ where: { role: 'user' } });
   expect(course.count).toHaveBeenCalledWith({ where: { status: 'published' } });
   expect(promotion.count).toHaveBeenCalledWith({ where: { type: 'group_buy', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } });
   expect(promotion.count).toHaveBeenCalledWith({ where: { type: 'seckill', state: 'published', startAt: { lte: now }, endAt: { gt: now }, course: { status: 'published' } } });
-  expect(exam.count).toHaveBeenCalledWith({ where: { status: 'published' } });
   expect(couponTemplate.count).toHaveBeenCalledWith({ where: { enabled: true } });
 });

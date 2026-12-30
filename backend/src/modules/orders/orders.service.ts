@@ -6,6 +6,7 @@ import type { TransactionClient } from '../../core/database/transaction.types';
 import { CouponService } from '../coupons/coupons.service';
 import { EntitlementService } from '../learning/entitlement.service';
 import type { QuoteDto } from './dto/quote.dto';
+import type { AdminOrderQueryDto } from './dto/admin-order-query.dto';
 import { monetaryResponse } from './dto/order-response.dto';
 import { assertPayable } from './order-state';
 import { OrdersRepository } from './orders.repository';
@@ -198,6 +199,22 @@ export class OrdersService {
   async listMine(userId: string, page = 1, pageSize = 20) {
     const result = await this.repository.listUserOrders(userId, page, pageSize);
     return { items: result.items.map(monetaryResponse), page, pageSize, total: result.total };
+  }
+
+  async listAdmin(query: AdminOrderQueryDto) {
+    const result = await this.repository.listAdminOrders(query, this.clock());
+    return {
+      items: result.items.map(monetaryResponse),
+      page: query.page,
+      pageSize: query.pageSize,
+      total: result.total,
+    };
+  }
+
+  async adminDetail(id: string) {
+    const order = await this.repository.adminOrderDetail(id);
+    if (!order) throw new NotFoundException({ code: 'ORDER_NOT_FOUND', message: '订单不存在' });
+    return monetaryResponse(order);
   }
 
   expirePending(batchSize: number, cursor?: string) {

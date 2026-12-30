@@ -27,14 +27,14 @@ export const listAdminPromotions = async (): Promise<AdminPromotion[]> =>
   (await apiClient.get<{ items: PromotionDto[] }>('/admin/promotions')).data.items.map(mapPromotion)
 export const createAdminPromotion = async (input: CreatePromotionInput, key: string): Promise<AdminPromotion> =>
   mapPromotion((await apiClient.post<PromotionDto>('/admin/promotions', {
-    courseId: input.courseId, type: input.type, price: input.price,
+    courseId: input.courseId, title: input.title, type: input.type, price: input.price,
     startAt: input.startAt, endAt: input.endAt,
     ...(input.type === 'group-buy' ? { targetSize: input.targetSize } : { totalStock: input.totalStock }),
   }, { headers: { 'Idempotency-Key': key } })).data)
 export const updateAdminPromotion = async (id: string, courseId: string, input: UpdatePromotionInput,
   version: number): Promise<AdminPromotion> =>
   mapPromotion((await apiClient.patch<PromotionDto>(promotionPath(id), {
-    courseId, type: input.type, price: input.price, startAt: input.startAt, endAt: input.endAt, version,
+    courseId, title: input.title, type: input.type, price: input.price, startAt: input.startAt, endAt: input.endAt, version,
     ...(input.type === 'group-buy' ? { targetSize: input.targetSize } : { totalStock: input.totalStock }),
   })).data)
 export const changeAdminPromotion = async (id: string, action: 'publish' | 'downlist' | 'cancel',
